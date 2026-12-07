@@ -8,7 +8,28 @@ import { GoogleAuth } from 'google-auth-library';
  * SDK's normal application-default-credentials lookup when unset, unchanged from before.
  */
 export function createGoogleAuth(scopes: string, credentialsB64?: string): GoogleAuth {
-  if (!credentialsB64) return new GoogleAuth({ scopes });
-  const credentials = JSON.parse(Buffer.from(credentialsB64, 'base64').toString('utf8'));
-  return new GoogleAuth({ credentials, scopes });
+  const credentials = parseGoogleCredentials(credentialsB64);
+  return credentials ? new GoogleAuth({ credentials, scopes }) : new GoogleAuth({ scopes });
+}
+
+/** The decoded service-account key, or undefined to fall back to application default credentials. */
+export function parseGoogleCredentials(
+  credentialsB64?: string,
+): Record<string, string> | undefined {
+  if (!credentialsB64) return undefined;
+  return JSON.parse(Buffer.from(credentialsB64, 'base64').toString('utf8')) as Record<
+    string,
+    string
+  >;
+}
+
+/**
+ * The same key in the shape the Google GenAI SDK takes (`new GoogleGenAI({ vertexai: true, ...
+ * })`), which otherwise only looks for application default credentials.
+ */
+export function genAiAuth(credentialsB64?: string): {
+  googleAuthOptions?: { credentials: Record<string, string> };
+} {
+  const credentials = parseGoogleCredentials(credentialsB64);
+  return credentials ? { googleAuthOptions: { credentials } } : {};
 }

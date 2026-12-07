@@ -1,6 +1,7 @@
 import type { Logger } from '@cgp/config';
 import type { GeneratedClip, VideoAdapter, VideoPollResult, VideoRequest } from '@cgp/contracts';
 import { GoogleGenAI } from '@google/genai';
+import { genAiAuth } from '../google-auth';
 import { normalizeError } from '../errors';
 import { createPacer } from '../pace';
 import { mp4Info } from './mp4';
@@ -32,11 +33,12 @@ export interface OmniVideoOptions {
   location: string;
   model: string;
   log?: Logger;
+  /** Base64 service-account key; without it, application default credentials. */
+  credentialsB64?: string;
 }
 
 type ContentPart =
-  | { type: 'image'; data: string; mime_type: string }
-  | { type: 'text'; text: string };
+  { type: 'image'; data: string; mime_type: string } | { type: 'text'; text: string };
 
 interface OmniInteraction {
   id: string;
@@ -49,6 +51,7 @@ export function createOmniVideo(options: OmniVideoOptions): VideoAdapter {
     vertexai: true,
     project: options.project,
     location: options.location,
+    ...genAiAuth(options.credentialsB64),
   });
 
   const isQuotaError = (err: unknown): boolean => {
@@ -86,13 +89,11 @@ export function createOmniVideo(options: OmniVideoOptions): VideoAdapter {
         // own reference handling (WP39): a reference offered after the instruction is a
         // weaker anchor than one offered before it.
         const input: ContentPart[] = [
-          ...(request.references ?? []).map(
-            (reference): ContentPart => ({
-              type: 'image',
-              data: Buffer.from(reference.data).toString('base64'),
-              mime_type: reference.mimeType,
-            }),
-          ),
+          ...(request.references ?? []).map((reference): ContentPart => ({
+            type: 'image',
+            data: Buffer.from(reference.data).toString('base64'),
+            mime_type: reference.mimeType,
+          })),
           { type: 'text', text: instruction },
         ];
         const interaction = (await pacer.run(() =>

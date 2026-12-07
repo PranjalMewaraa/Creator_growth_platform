@@ -207,8 +207,19 @@ values must match Vercel.
 
 ## 7. Start the worker and Redis
 
+Create the database tables and the catalog first, from inside the worker's image, against the
+`DATABASE_URL` in `worker.env` (make sure that is the production database):
+
 ```bash
 cd /opt/lumex/app/infra/vps
+docker compose build worker
+docker compose run --rm worker pnpm db:migrate
+docker compose run --rm -e SEED_OWNER_EMAIL=<your email> worker pnpm db:seed
+```
+
+Then start both:
+
+```bash
 docker compose up -d --build
 docker compose ps
 docker compose logs -f worker

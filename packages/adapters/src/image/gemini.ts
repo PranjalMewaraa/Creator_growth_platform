@@ -7,6 +7,7 @@ import {
   type TokenUsage,
 } from '@cgp/contracts';
 import { GoogleGenAI, type GenerateContentResponse } from '@google/genai';
+import { genAiAuth } from '../google-auth';
 import { normalizeError } from '../errors';
 import { createPacer } from '../pace';
 import { imageSize } from './size';
@@ -23,6 +24,8 @@ export interface GeminiImageOptions {
   location: string;
   model: string;
   log?: Logger;
+  /** Base64 service-account key; without it, application default credentials. */
+  credentialsB64?: string;
 }
 
 const SAFETY = new Set([
@@ -62,6 +65,7 @@ export function createGeminiImage(options: GeminiImageOptions): ImageAdapter {
     vertexai: true,
     project: options.project,
     location: options.location,
+    ...genAiAuth(options.credentialsB64),
   });
 
   /** What the model is told the second time, when the first answer had no picture in it. */

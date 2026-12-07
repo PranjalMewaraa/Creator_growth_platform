@@ -98,9 +98,17 @@ function createRealText(
         location: config.location,
         model: config.model,
         log,
+        credentialsB64,
       });
     case 'claude':
-      return createClaudeText({ key, project, region: config.location, model: config.model, log });
+      return createClaudeText({
+        key,
+        project,
+        region: config.location,
+        model: config.model,
+        log,
+        credentialsB64,
+      });
     case 'gpt-oss':
       return createGptOssText({
         key,
@@ -133,6 +141,7 @@ export function createImageAdapters(mode: ProviderMode, real?: RealProviderOptio
         // The quota the model declares, so the pacer and the refusal come from one fact.
         requestsPerMinute: config.capability.requestsPerMinute,
         log: real.log,
+        credentialsB64: real.credentialsB64,
       }),
     ] as const;
   });
@@ -160,7 +169,7 @@ export function createVideoAdapters(mode: ProviderMode, real?: RealProviderOptio
     };
     const adapter =
       config.provider === 'omni'
-        ? createOmniVideo(base)
+        ? createOmniVideo({ ...base, credentialsB64: real.credentialsB64 })
         : createVeoVideo({ ...base, credentialsB64: real.credentialsB64 });
     return [key, adapter] as const;
   });
@@ -252,7 +261,8 @@ export function createProviders(env: {
     log: env.log,
     credentialsB64: env.GOOGLE_CREDENTIALS_B64,
   };
-  const text = env.PROVIDERS === 'real' ? createTextAdapters('real', real) : createTextAdapters('fake');
+  const text =
+    env.PROVIDERS === 'real' ? createTextAdapters('real', real) : createTextAdapters('fake');
   const voice =
     env.PROVIDERS === 'real' ? createVoiceAdapters('real', real) : createVoiceAdapters('fake');
   const video =

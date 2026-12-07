@@ -7,6 +7,7 @@ import type {
   TextStreamEvent,
 } from '@cgp/contracts';
 import { GoogleGenAI, ThinkingLevel, type GenerateContentResponse } from '@google/genai';
+import { genAiAuth } from '../google-auth';
 import { normalizeError } from '../errors';
 
 export interface GeminiTextOptions {
@@ -16,6 +17,8 @@ export interface GeminiTextOptions {
   location: string;
   model: string;
   log?: Logger;
+  /** Base64 service-account key; without it, application default credentials. */
+  credentialsB64?: string;
 }
 
 const SAFETY = new Set(['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII', 'RECITATION']);
@@ -49,6 +52,7 @@ export function createGeminiText(options: GeminiTextOptions): TextAdapter {
     vertexai: true,
     project: options.project,
     location: options.location,
+    ...genAiAuth(options.credentialsB64),
   });
 
   // Media rides as parts ahead of the prompt: a `gs://` file Vertex reads straight from the

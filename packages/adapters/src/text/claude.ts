@@ -1,4 +1,5 @@
 import { AnthropicVertex } from '@anthropic-ai/vertex-sdk';
+import { createGoogleAuth } from '../google-auth';
 import type { Logger } from '@cgp/config';
 import type { FinishReason, TextAdapter, TextRequest, TextStreamEvent } from '@cgp/contracts';
 import { normalizeError } from '../errors';
@@ -12,8 +13,13 @@ export interface ClaudeTextOptions {
   /** On Vertex, dated snapshots use `@`: `claude-haiku-4-5@20251001`. */
   model: string;
   log?: Logger;
+  /** Base64 service-account key; without it, application default credentials. */
+  credentialsB64?: string;
 }
 
+type VertexGoogleAuth = NonNullable<
+  NonNullable<ConstructorParameters<typeof AnthropicVertex>[0]>['googleAuth']
+>;
 type ClaudeMessage = Awaited<ReturnType<AnthropicVertex['messages']['create']>>;
 
 function finishReason(stop: string | null | undefined): FinishReason {
@@ -34,7 +40,20 @@ function text(message: ClaudeMessage): string {
  * add prompt text of their own (invariant 4).
  */
 export function createClaudeText(options: ClaudeTextOptions): TextAdapter {
-  const client = new AnthropicVertex({ projectId: options.project, region: options.region });
+  const client = new AnthropicVertex({
+    projectId: options.project,
+    region: options.region,
+    // The SDK pins its own google-auth-library major, so the type differs while the object
+    // it calls (getClient, then request headers) is the same.
+    ...(options.credentialsB64
+      ? {
+          googleAuth: createGoogleAuth(
+            'https://www.googleapis.com/auth/cloud-platform',
+            options.credentialsB64,
+          ) as unknown as VertexGoogleAuth,
+        }
+      : {}),
+  });
 
   const body = (request: TextRequest) => ({
     model: options.model,
