@@ -86,15 +86,29 @@ export function joinTokens(tokens: Array<{ text: string; spaced: boolean }>): st
  * character is one unit and a Latin character about half of one. Balanced rather than greedy,
  * so a caption never ends on one lonely character.
  */
+/**
+ * How wide text reads, in units of one Chinese character: a Latin character is about half of
+ * one, and fullwidth punctuation, which is mostly empty space, counts as half.
+ */
+export function textUnits(text: string): number {
+  return [...text].reduce(
+    (sum, char) =>
+      sum +
+      (/\s/u.test(char)
+        ? 0.3
+        : NO_LINE_START.has(char) || NO_LINE_END.has(char)
+          ? 0.5
+          : CJK_CHAR.test(char)
+            ? 1
+            : 0.55),
+    0,
+  );
+}
+
 export function balanceLines(text: string, maxUnits: number): string[] {
   const tokens = breakTokens(text);
-  // Fullwidth punctuation is mostly empty space, so it counts as half a character.
   const width = (token: { text: string; spaced: boolean }) =>
-    [...token.text].reduce(
-      (sum, char) =>
-        sum + (NO_LINE_START.has(char) || NO_LINE_END.has(char) ? 0.5 : CJK_CHAR.test(char) ? 1 : 0.55),
-      0,
-    ) + (token.spaced ? 0.3 : 0);
+    textUnits(token.text) + (token.spaced ? 0.3 : 0);
   const total = tokens.reduce((sum, token) => sum + width(token), 0);
   if (total <= maxUnits) return [joinTokens(tokens)];
   const target = total / Math.ceil(total / maxUnits);

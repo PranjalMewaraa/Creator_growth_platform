@@ -29,6 +29,11 @@ export interface CaptionStyle {
   /** How far up from the bottom the caption sits, as a fraction of the height. */
   marginV: number;
   bold: boolean;
+  /**
+   * Drawn on a solid box instead of with an outline (ASS BorderStyle 3): the box takes
+   * `outlineColour`, and `outline` becomes its padding.
+   */
+  box?: boolean;
 }
 
 export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
@@ -117,7 +122,7 @@ export function buildAss(
     // Spacing 1 because the outline eats the gaps between words, which the spike noticed.
     `Style: Caption,${fontFamily},${fontSize},${assColour(style.colour)},` +
       `${assColour(style.outlineColour)},${assColour(style.outlineColour, 0x80)},` +
-      `${style.bold ? -1 : 0},0,0,0,100,100,1,0,1,${outline},0,2,${marginH},${marginH},` +
+      `${style.bold ? -1 : 0},0,0,0,100,100,1,0,${style.box ? 3 : 1},${outline},0,2,${marginH},${marginH},` +
       `${marginV},1`,
     '',
     '[Events]',

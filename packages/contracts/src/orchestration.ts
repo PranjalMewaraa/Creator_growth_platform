@@ -66,8 +66,37 @@ export interface CompilerProfileConfig {
     /** Words a scene may carry, at the rate the compiler budgets speech. */
     wordsPerScene: number;
   };
+  /**
+   * The writers' room (Phase 4, B2): the steps a script goes through after it is compiled.
+   * Every instruction a step sends is here, versioned with the profile, so no handler writes
+   * prompt text of its own (invariant 4).
+   */
+  writersRoom?: WritersRoomConfig;
   /** Settings this output type always has, at template precedence. */
   defaults?: Record<string, SettingValue>;
+}
+
+export interface RoomStepConfig {
+  system: string;
+  maxOutputTokens: number;
+  temperature?: number;
+}
+
+export interface WritersRoomConfig {
+  /** Three angles on the brief. */
+  angles: RoomStepConfig;
+  /** About six hooks, each in a named pattern. */
+  hooks: RoomStepConfig & { count: number; patterns: string[] };
+  /** Rates each hook on specificity, curiosity and whether it can be said in three seconds. */
+  hookScore: RoomStepConfig;
+  /** Full drafts, each in a different structure picked from the list for the brief. */
+  drafts: RoomStepConfig & { structures: string[]; count: number };
+  /** The judge: rates a draft for the score card, and picks between drafts. */
+  judge: RoomStepConfig;
+  /** The critique and rewrite against the retention checklist, on the chosen model. */
+  rewrite: RoomStepConfig & { checklist: string[] };
+  /** A targeted rewrite when the hard checks fail: too long, too short, a banned word. */
+  fix: RoomStepConfig & { maxAttempts: number };
 }
 
 /** The heading that separates the brief from the enforced requirements. */

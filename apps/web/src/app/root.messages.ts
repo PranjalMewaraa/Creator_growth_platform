@@ -3,7 +3,7 @@ import { defineMessages } from '@/i18n/define';
 /** The root layout's tab title, and the app-level error and not-found pages. */
 export const rootMessages = defineMessages(
   {
-    product: 'Creator Growth Platform',
+    product: 'Lumex Media',
     errorTitle: 'Something went wrong',
     retry: 'Try again',
     errorBody:
@@ -15,7 +15,7 @@ export const rootMessages = defineMessages(
       'The link may be old, or it may point to a workspace you are not a member of. Nothing has been lost; it is simply not here.',
   },
   {
-    product: '创作者增长平台',
+    product: 'Lumex Media',
     errorTitle: '出了点问题',
     retry: '重试',
     errorBody: '页面无法显示。你创作的内容都没有丢失：所有任务和帖子都保存在服务器上，而不是这个页面里。',

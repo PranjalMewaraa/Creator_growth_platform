@@ -113,7 +113,7 @@ These are load bearing. Each one converts a future rewrite into a future configu
 10. **Moderation pre check runs on the compiled prompt before dispatch,** not on the output path only.
 11. **The rewrite pass is degradable.** 1500ms budget, bounded retry, deterministic composition on breach. It must never fail a generation, block a dispatch or consume a credit.
 12. **Text on images is composited as a vector layer.** The image model never renders headline text.
-13. **Captions are generated from the script,** never transcribed from the finished render.
+13. **A reel we generate is captioned from its own script,** never by transcribing the finished render: we already know every word, so the text is never a guess. *Amended (video captions, Phase 0):* a creator's **own uploaded video** has no script, so it may be transcribed (speech-to-text with word timings), and our own narration may be transcribed **only to time** words we already know (forced alignment), never to change them.
 14. **Every template gallery preview is real output from that template.** No stock, no aspirational imagery. Video previews are real rendered video, muted and looping.
 
 ### The transaction boundary, verbatim
@@ -483,7 +483,7 @@ Ordering principle is inverted from the production plan: long lead technical unk
 | Video adapter with a stubbed second provider | A |
 | Scene model and sequencing, up to 3 scenes at 8 seconds | A |
 | Voiceover, English | A |
-| Caption generation from script, composited (never transcribed) | A + B |
+| Caption generation from script, composited (never transcribed); uploaded videos transcribed (invariant 13, amended) | A + B |
 | Render worker: ffmpeg compositing, music, brand kit. Licence recorded per track | A |
 | Preview then commit flow. The preview must be genuinely cheap, storyboard stills only | B |
 | Per second cost display, live updating as duration and scene count change | B |

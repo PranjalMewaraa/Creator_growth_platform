@@ -52,6 +52,15 @@ export const homeMessages = defineMessages(
     workspace: 'Workspace',
     name: 'Name',
     timezone: 'Timezone',
+
+    hudSystem: 'Home',
+    hudLive: 'Live',
+    sectionCreate: 'Create',
+    sectionCreateNote: 'Six things the Studio makes',
+    sectionSignals: 'Signals',
+    today: 'Today',
+    open: 'Open',
+    startCreating: 'Start creating',
   },
   {
     metaTitle: '首页',
@@ -104,5 +113,14 @@ export const homeMessages = defineMessages(
     workspace: '工作区',
     name: '名称',
     timezone: '时区',
+
+    hudSystem: '首页',
+    hudLive: '在线',
+    sectionCreate: '创作',
+    sectionCreateNote: '工作室能做的六种内容',
+    sectionSignals: '状态',
+    today: '今天',
+    open: '打开',
+    startCreating: '开始创作',
   },
 );

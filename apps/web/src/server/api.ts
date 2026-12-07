@@ -55,6 +55,10 @@ const REFUSALS: Record<string, number> = {
   output_not_found: 404,
   not_a_picture: 422,
   trend_not_found: 404,
+  video_not_found: 404,
+  not_uploaded: 409,
+  direct_upload_unavailable: 501,
+  captions_not_found: 404,
 };
 
 export function refusal(result: { reason: string } & Record<string, unknown>): Response {

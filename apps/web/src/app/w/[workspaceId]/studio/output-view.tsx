@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  spokenSeconds,
+  type ScriptOutput,
   countHashtags,
   PLATFORM_HASHTAG_LIMITS,
   PLATFORM_TEXT_LIMITS,
@@ -583,6 +585,89 @@ function ScriptMeter({ text, targetSeconds }: { text: string; targetSeconds?: nu
   );
 }
 
+
+/**
+ * A script from the writers' room (Phase 4): hook, beats and call to action with their timing,
+ * on-screen text and visual cue, then the hard checks and the score card.
+ */
+function ScriptView({ data, text, locked, accept }: { data: ScriptOutput; text: string; locked: boolean; accept?: Accept }) {
+  const t = useT(outputViewMessages);
+  const { script, score, checks } = data;
+  const parts = [
+    { label: t('scriptHook'), spoken: script.hook.spoken, onScreen: script.hook.onScreen, visual: '' },
+    ...script.beats.map((b, i) => ({ label: t('scriptBeat', { n: i + 1 }), ...b })),
+    { label: t('scriptCta'), spoken: script.cta.spoken, onScreen: script.cta.onScreen, visual: '' },
+  ];
+  let at = 0;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-label text-ink">{script.title || t('script')}</p>
+          {script.angle ? <p className="text-caption text-muted">{script.angle}</p> : null}
+        </div>
+        <CopyButton text={text} locked={locked} accept={accept} />
+      </div>
+      <ol className="flex flex-col gap-2">
+        {parts.map((part, i) => {
+          const start = at;
+          at += spokenSeconds(part.spoken, checks.language);
+          return (
+            <li key={i} className="rounded-xl border border-line bg-raised px-4 py-3">
+              <p className="text-caption text-muted">
+                {part.label} <span className="font-mono tabular-nums text-faint">{t('scriptRange', { a: start, b: at })}</span>
+              </p>
+              <p className="mt-1 text-body text-ink">{part.spoken}</p>
+              {part.onScreen ? <p className="mt-1 text-caption text-muted">{t('scriptOnScreen', { text: part.onScreen })}</p> : null}
+              {part.visual ? <p className="text-caption text-faint">{t('scriptVisual', { text: part.visual })}</p> : null}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-caption">
+        <span className={cx('font-mono tabular-nums', checks.fitsLength ? 'text-muted' : 'text-accent')}>
+          {checks.targetSeconds
+            ? t('scriptLengthTarget', { n: checks.estimatedSeconds, target: checks.targetSeconds })
+            : t('scriptLength', { n: checks.estimatedSeconds })}
+        </span>
+        {checks.bannedStripped.length > 0 ? (
+          <span className="text-bad">{t('scriptBannedStripped', { words: checks.bannedStripped.join(', ') })}</span>
+        ) : (
+          <span className="text-muted">{t('scriptBannedClean')}</span>
+        )}
+      </div>
+      {score ? (
+        <div className="rounded-xl border border-line bg-surface px-4 py-3">
+          <p className="text-caption text-muted">{t('scriptScore')}</p>
+          <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {(
+              [
+                [t('scoreHook'), score.hook],
+                [t('scorePacing'), score.pacing],
+                [t('scoreClarity'), score.clarity],
+                [t('scoreBrand'), score.brandFit],
+              ] as const
+            ).map(([label, n]) => (
+              <div key={label}>
+                <dt className="text-caption text-faint">{label}</dt>
+                <dd className="font-mono text-body tabular-nums text-ink">{n}/10</dd>
+              </div>
+            ))}
+          </dl>
+          {score.notes.length > 0 ? (
+            <ul className="mt-2 list-disc pl-5 text-caption text-muted">
+              {score.notes.map((note) => <li key={note}>{note}</li>)}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+      {script.caption ? (
+        <Block title={t('scriptCaption')} text={script.caption} locked={locked} accept={accept && { ...accept, generated: script.caption }} />
+      ) : null}
+    </div>
+  );
+}
+
 function parse(text: string): unknown {
   try {
     return JSON.parse(text) as unknown;
@@ -596,6 +681,7 @@ const NAMES: Record<string, string> = { instagram: 'Instagram', linkedin: 'Linke
 export function OutputView({
   kind,
   text,
+  script,
   locked,
   targetSeconds,
   workspaceId,
@@ -603,6 +689,8 @@ export function OutputView({
 }: {
   kind: string;
   text: string;
+  /** A writers' room script's parts, when there are any. */
+  script?: ScriptOutput | null;
   locked: boolean;
   /** The length the script was asked for, when one was chosen. */
   targetSeconds?: number | null;
@@ -672,6 +760,10 @@ export function OutputView({
         )}
       </div>
     );
+  }
+
+  if (kind === 'script' && script) {
+    return <ScriptView data={script} text={text} locked={locked} accept={acceptOf(text)} />;
   }
 
   // Scripts, and anything that did not come back in the expected shape: shown as written.

@@ -1,4 +1,4 @@
-import type { CompilerProfileConfig, OutputType } from '@cgp/contracts';
+import type { CompilerProfileConfig, OutputType, WritersRoomConfig } from '@cgp/contracts';
 import { and, eq } from 'drizzle-orm';
 import type { Drizzle } from './client';
 import { compilerProfiles, templates, templateVersions } from './schema';
@@ -27,7 +27,13 @@ import { compilerProfiles, templates, templateVersions } from './schema';
 //       LIGHT/TEXTURE/MOOD, naming the diegetic sound effects and ambience the scene should
 //       carry (a collision has a crash, footsteps land, a street hums). Omni generates its own
 //       audio from the prompt it is given, and the prompt never once mentioned sound before this
-export const COMPILER_PROFILE_VERSION = 12;
+//   v13 scripts go through the writers' room (video captions plan, Phase 4): angles, scored
+//       hooks, two drafts in different structures, a judge, a critique and rewrite against a
+//       retention checklist, and targeted fixes when the hard checks fail. The steps'
+//       instructions live here as `writersRoom`, so no handler writes prompt text
+//   v14 the script rules say the hook is not repeated as a beat and no two beats say the same
+//       thing (Gemini 3.1 Pro's first real script opened its beats with the hook again)
+export const COMPILER_PROFILE_VERSION = 14;
 
 /**
  * The visual styles a compiled image, thumbnail or video prompt can be written in (WP57). The
@@ -88,6 +94,71 @@ const IMAGE_REQUIREMENTS = [
   { key: 'tone', line: 'Mood: {{tone}}.' },
 ];
 
+
+/**
+ * The writers' room (Phase 4, B2). The instructions stay in English, which every model follows
+ * best; the language a script comes back in is set by the compiled prompt's requirements, as
+ * for every other text output. The checklist is the retention list from the plan.
+ */
+const SCRIPT_JSON_RULES =
+  'Return JSON only. The hook is the first 3 seconds. Each beat carries one idea: its spoken line, short on-screen text (a few words, or empty), a visual cue saying what is shown, and its seconds. The hook is not repeated as a beat, and no two beats say the same thing. End with one call to action. Add a short title and a post caption. Spoken lines are only the words said out loud: no scene directions, labels or emoji in them.';
+
+const WRITERS_ROOM: WritersRoomConfig = {
+  angles: {
+    system:
+      'You are the head writer in a short form video writers room for creators. Given a brief, propose three distinct angles: each a one sentence take that a viewer has not heard a hundred times, with why it would hold attention. Return JSON only.',
+    maxOutputTokens: 600,
+    temperature: 0.9,
+  },
+  hooks: {
+    system:
+      'You write the first three seconds of short form videos. Each hook must be specific to the brief, open a question the rest of the video answers, and be sayable in one breath (three seconds). No emoji, no hashtags, no clickbait the video cannot pay off. Return JSON only.',
+    maxOutputTokens: 700,
+    temperature: 0.95,
+    count: 6,
+    patterns: ['question', 'contrarian', 'number', 'story', 'pain point', 'bold claim'],
+  },
+  hookScore: {
+    system:
+      'You judge hooks for short form video. Rate each from 1 to 10 for specificity (concrete, could only be about this brief) and curiosity (makes a viewer need the next sentence). Be strict: 9 and 10 are rare. Return JSON only.',
+    maxOutputTokens: 500,
+    temperature: 0.2,
+  },
+  drafts: {
+    system: `You write complete short form video scripts for creators, in the structure you are asked for. ${SCRIPT_JSON_RULES}`,
+    maxOutputTokens: 3000,
+    temperature: 0.85,
+    structures: ['problem-solution', 'list', 'story', 'myth-buster', 'tutorial'],
+    count: 2,
+  },
+  judge: {
+    system:
+      'You judge short form video scripts as a demanding editor. Rate each from 1 to 10 on hook (would it stop the scroll), pacing (a fresh beat every 5 to 7 seconds, no slack), clarity (one idea per beat, easy to follow by ear) and brand fit (sounds like the creator described in the brief). Be strict: 9 and 10 are rare. Notes: one short, concrete line per rating under 9 saying what would raise it. Return JSON only.',
+    maxOutputTokens: 800,
+    temperature: 0.2,
+  },
+  rewrite: {
+    system: `You are the script editor. First list, briefly, where the draft breaks the checklist. Then rewrite the whole script so every point holds, keeping what already works and the hook unless it is weak. Keep to the length and every requirement in the brief. ${SCRIPT_JSON_RULES}`,
+    maxOutputTokens: 6000,
+    temperature: 0.6,
+    checklist: [
+      'An open loop in the first beat: a question or promise the end pays off.',
+      'A fresh beat every 5 to 7 seconds: a new fact, turn, example or visual.',
+      'One idea per beat.',
+      'Concrete details: names, numbers, examples, never vague claims.',
+      'No filler: no greetings, no "in this video", no restating the hook.',
+      'Exactly one clear call to action, at the end.',
+      'Written to be said: short sentences, natural spoken rhythm.',
+    ],
+  },
+  fix: {
+    system: `You correct a short form video script so it passes checks it failed. Fix exactly the problems listed and keep everything else as it is. ${SCRIPT_JSON_RULES}`,
+    maxOutputTokens: 4000,
+    temperature: 0.3,
+    maxAttempts: 2,
+  },
+};
+
 export const COMPILER_PROFILES: Record<OutputType, CompilerProfileConfig> = {
   script: {
     brief: ['A short video script for {{platform}}.', 'Intent: {{intent}}', ANGLE, ...CONTEXT].join(
@@ -108,6 +179,7 @@ export const COMPILER_PROFILES: Record<OutputType, CompilerProfileConfig> = {
       maxOutputTokens: 700,
       temperature: 0.8,
     },
+    writersRoom: WRITERS_ROOM,
     defaults: {
       durationSeconds: 30,
       scriptShape: 'Open with a hook in the first sentence and end with one clear call to action.',

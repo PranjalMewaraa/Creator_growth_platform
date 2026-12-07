@@ -8,6 +8,7 @@ import type {
 } from '@cgp/contracts';
 import { createGoogleAuth } from '../google-auth';
 import { normalizeError } from '../errors';
+import { refuseMedia } from './media';
 
 export interface GptOssTextOptions {
   key: string;
@@ -108,6 +109,7 @@ export function createGptOssText(options: GptOssTextOptions): TextAdapter {
     key: options.key,
 
     async generate(request) {
+      refuseMedia('gpt-oss', request);
       try {
         const body = (await (await post(request, false)).json()) as ChatResponse;
         const choice = body.choices?.[0];
@@ -118,6 +120,7 @@ export function createGptOssText(options: GptOssTextOptions): TextAdapter {
     },
 
     async *stream(request): AsyncIterable<TextStreamEvent> {
+      refuseMedia('gpt-oss', request);
       try {
         const response = await post(request, true);
         if (!response.body) throw new Error('Streaming response had no body');

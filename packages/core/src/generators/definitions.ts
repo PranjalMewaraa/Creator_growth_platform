@@ -1,4 +1,4 @@
-import { isLookOption, type LookKey, TARGET_PLATFORMS } from '@cgp/contracts';
+import { isLookOption, type LookKey, SCRIPT_MODELS, TARGET_PLATFORMS } from '@cgp/contracts';
 import { z } from 'zod';
 import { createGeneratorRegistry, rateFor, register } from './registry';
 
@@ -133,6 +133,24 @@ export const THUMBNAIL_VARIANTS = 3;
  */
 const IMAGE_ADAPTER = 'gemini-flash-lite-image';
 
+/** What each script model costs, by its metering action class (rates v3). */
+const SCRIPT_RATE: Record<(typeof SCRIPT_MODELS)[number], string> = {
+  'gemini-flash-lite': 'script',
+  'gemini-3.5-flash': 'script_flash',
+  'gemini-3.1-pro': 'script_pro',
+};
+
+const SCRIPT_MODEL_LABEL: Record<(typeof SCRIPT_MODELS)[number], string> = {
+  'gemini-flash-lite': 'Script',
+  'gemini-3.5-flash': 'Script, final draft on Gemini 3.5 Flash',
+  'gemini-3.1-pro': 'Script, final draft on Gemini 3.1 Pro',
+};
+
+/**
+ * A script (Phase 4): written by the writers' room, not one call. The cheap steps always run
+ * on Flash-Lite (`providerAdapter`); `scriptModel` is the model the creator picked for the
+ * critique, the rewrite and any fix the hard checks ask for, priced by its own rate.
+ */
 const script = register({
   key: 'script',
   outputType: 'script',
@@ -140,14 +158,15 @@ const script = register({
   inputSchema: z.object({
     ...base,
     durationSeconds: z.int().min(15).max(90).optional(),
+    scriptModel: z.enum(SCRIPT_MODELS).default('gemini-flash-lite'),
   }),
   compilerProfile: 'script',
   // Claude Haiku is the plan's script model, but the project has no Haiku quota yet (D16),
-  // so scripts run on Flash-Lite until it does. Switching back is this one line.
+  // so the cheap steps run on Flash-Lite until it does.
   providerAdapter: 'gemini-flash-lite',
-  estimate: (_input, rates) => {
-    const credits = rateFor(rates, 'script');
-    return { credits, breakdown: [{ label: 'Script', credits }] };
+  estimate: (input, rates) => {
+    const credits = rateFor(rates, SCRIPT_RATE[input.scriptModel]);
+    return { credits, breakdown: [{ label: SCRIPT_MODEL_LABEL[input.scriptModel], credits }] };
   },
 });
 
@@ -334,6 +353,8 @@ const video = register({
     storyboardSceneId: z.uuid().optional(),
     /** A Storyboard scene's own keyframe, filmed as the literal first frame (image-to-video). */
     startImageKey: z.string().min(1).optional(),
+    /** The next Storyboard scene's keyframe, which this clip ends on (only with a start image). */
+    endImageKey: z.string().min(1).optional(),
     /** Ask the model for its own sound effects and ambience (billed higher on Veo). */
     generateAudio: z.boolean().optional(),
     ...reference,

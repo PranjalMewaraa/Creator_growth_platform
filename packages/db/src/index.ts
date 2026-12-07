@@ -64,6 +64,22 @@ export {
   type StoryboardWithScenes,
 } from './storyboards';
 export {
+  createSourceVideo,
+  findSourceVideo,
+  listSourceVideos,
+  markSourceVideo,
+  type SourceVideoRow,
+} from './source-videos';
+export {
+  addCaptionTrack,
+  findCaptionTrack,
+  latestCaptionTrack,
+  listCaptionTracks,
+  setCaptionTrackBurn,
+  updateSourceVideo,
+  type CaptionTrackRow,
+} from './caption-tracks';
+export {
   bookmarkedTrendIds,
   findTrend,
   listTrendNiches,
@@ -101,6 +117,10 @@ export {
   renditions,
   slots,
   socialAccounts,
+  sourceVideos,
+  captionTracks,
+  type CaptionCueRow,
+  type CaptionWord,
   storyboards,
   storyboardScenes,
   templatePreviews,

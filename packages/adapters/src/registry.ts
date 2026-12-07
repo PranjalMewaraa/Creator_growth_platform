@@ -3,6 +3,7 @@ import type {
   ImageAdapter,
   VideoAdapter,
   VoiceAdapter,
+  SpeechAdapter,
   ModerationAdapter,
   ObjectStore,
   Publisher,
@@ -18,9 +19,11 @@ import {
   createFakePublisher,
   createFakeVideo,
   createFakeVoice,
+  createFakeSpeech,
 } from './fakes';
 import { createGeminiImage } from './image/gemini';
 import { createGoogleVoice } from './voice/google';
+import { createGoogleSpeech } from './speech/google';
 import { createOmniVideo } from './video/omni';
 import { createStubVideo } from './video/stub';
 import { createVeoVideo } from './video/veo';
@@ -38,6 +41,9 @@ import {
   isTextModelKey,
   isVideoModelKey,
   isVoiceModelKey,
+  isSpeechModelKey,
+  SPEECH_MODELS,
+  speechCostInr,
   videoCostInr,
   voiceCostInr,
   TEXT_MODELS,
@@ -194,6 +200,8 @@ export interface Providers {
   image: ImageAdapters;
   video: VideoAdapters;
   voice: VoiceAdapters;
+  /** Speech to text with word timings, for captions on uploaded videos (video captions). */
+  speech: SpeechAdapter;
   /** The compile rewrite pass, in order: Flash-Lite, then gpt-oss (plan section 6). */
   rewriters: TextAdapter[];
   /** Chosen by MODERATION, separately from PROVIDERS (D3). */
@@ -210,6 +218,8 @@ export interface Providers {
   videoCostInr: (adapterKey: string, resolution: '720p' | '1080p', seconds: number) => number;
   /** Realised cost of a voiceover in rupees, by the characters sent; zero for fakes. */
   voiceCostInr: (adapterKey: string, characters: number) => number;
+  /** Realised cost of a transcription in rupees, by the seconds billed; zero for fakes. */
+  speechCostInr: (adapterKey: string, seconds: number) => number;
   /** What a video model will film (WP36). Undefined for a key this build does not know. */
   videoCapability: (adapterKey: string) => VideoCapability | undefined;
   /** What an image model will draw, including whether it reads references (WP36, WP39). */
@@ -249,12 +259,24 @@ export function createProviders(env: {
     env.PROVIDERS === 'real' ? createVideoAdapters('real', real) : createVideoAdapters('fake');
   const image =
     env.PROVIDERS === 'real' ? createImageAdapters('real', real) : createImageAdapters('fake');
+  const speech =
+    env.PROVIDERS === 'real'
+      ? createGoogleSpeech({
+          key: 'chirp-3',
+          project: real.project,
+          location: SPEECH_MODELS['chirp-3'].location,
+          model: SPEECH_MODELS['chirp-3'].model,
+          log: env.log,
+          credentialsB64: env.GOOGLE_CREDENTIALS_B64,
+        })
+      : createFakeSpeech('chirp-3');
   return {
     mode: env.PROVIDERS,
     text,
     image,
     video,
     voice,
+    speech,
     rewriters: [text['gemini-flash-lite'], text['gpt-oss-20b']],
     moderation,
     publishers:
@@ -283,6 +305,8 @@ export function createProviders(env: {
       env.PROVIDERS === 'real' && isVideoModelKey(key) ? videoCostInr(key, resolution, seconds) : 0,
     voiceCostInr: (key, characters) =>
       env.PROVIDERS === 'real' && isVoiceModelKey(key) ? voiceCostInr(key, characters) : 0,
+    speechCostInr: (key, seconds) =>
+      env.PROVIDERS === 'real' && isSpeechModelKey(key) ? speechCostInr(key, seconds) : 0,
     // The capability is the model's, whether the call is real or faked: a fake that accepted
     // what the real model refuses would hide the refusal until it cost money.
     videoCapability: (key) => (isVideoModelKey(key) ? VIDEO_MODELS[key].capability : undefined),

@@ -4,14 +4,32 @@
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@cgp/web", "dev"],
+      "runtimeArgs": [
+        "--filter",
+        "@cgp/web",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "worker",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@cgp/worker", "dev"],
+      "runtimeArgs": [
+        "--filter",
+        "@cgp/worker",
+        "dev"
+      ],
       "port": 3999
+    },
+    {
+      "name": "landing",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@cgp/landing",
+        "dev"
+      ],
+      "port": 3100
     }
   ]
 }

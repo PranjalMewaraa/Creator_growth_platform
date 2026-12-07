@@ -27,3 +27,16 @@ export {
   type VoiceoverRequest,
 } from './voiceover';
 export { REWRITE_BUDGET_MS, rewriteBrief, type RewriteOutcome } from './rewrite';
+export {
+  dropRepeats,
+  ROOM_STEP_BUDGET_MS,
+  RoomError,
+  runWritersRoom,
+  SCRIPT_JSON_SCHEMA,
+  stripBanned,
+  type RoomCall,
+  type RoomStage,
+  type RoomStageKey,
+  type WritersRoomRequest,
+  type WritersRoomResult,
+} from './writers-room';

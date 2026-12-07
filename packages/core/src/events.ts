@@ -23,14 +23,50 @@ export async function publishDelta(
   await redis.publish(jobChannel(jobId, options), JSON.stringify({ type: 'delta', text }));
 }
 
-/** The same channel, carrying a step of work rather than a token of text (WP44). */
+/** How long a job's stages are kept for a reconnecting stream to replay. */
+const STAGES_TTL_SECONDS = 3600;
+
+const stagesKey = (jobId: string, options?: JobChannelOptions) => `${jobChannel(jobId, options)}:stages`;
+const stagesOrderKey = (jobId: string, options?: JobChannelOptions) =>
+  `${jobChannel(jobId, options)}:stage-order`;
+
+/**
+ * The same channel, carrying a step of work rather than a token of text (WP44). Each stage is
+ * also kept, latest state per key, for an hour: the browser's stream closes every 55 seconds
+ * and reconnects, and a stage published in that gap would otherwise be lost for good, leaving
+ * a finished step showing as still working (seen on a Gemini 3.1 Pro script, Phase 4).
+ */
 export async function publishStage(
   redis: Redis,
   jobId: string,
   stage: JobStage,
   options?: JobChannelOptions,
 ): Promise<void> {
+  const key = stagesKey(jobId, options);
+  const order = stagesOrderKey(jobId, options);
+  await redis
+    .multi()
+    .hset(key, stage.key, JSON.stringify(stage))
+    // NX: a stage keeps the place it first appeared in, however often it updates.
+    .zadd(order, 'NX', String(Date.now()), stage.key)
+    .expire(key, STAGES_TTL_SECONDS)
+    .expire(order, STAGES_TTL_SECONDS)
+    .exec();
   await redis.publish(jobChannel(jobId, options), JSON.stringify({ type: 'stage', stage }));
+}
+
+/** A job's stages as last published, in the order they first appeared. */
+export async function readStages(
+  redis: Redis,
+  jobId: string,
+  options?: JobChannelOptions,
+): Promise<JobStage[]> {
+  const keys = await redis.zrange(stagesOrderKey(jobId, options), '0', '-1');
+  if (keys.length === 0) return [];
+  const values = await redis.hmget(stagesKey(jobId, options), ...keys);
+  return values
+    .filter((v): v is string => typeof v === 'string')
+    .map((v) => JSON.parse(v) as JobStage);
 }
 
 /**
@@ -53,6 +89,11 @@ export async function subscribeDeltas(
     if (event.type === 'stage' && event.stage) onStage?.(event.stage as JobStage);
   });
   await subscriber.subscribe(channel);
+  // Subscribed first, then the kept stages, so nothing falls between the two; a stage that
+  // arrives both ways is harmless, since the browser updates stages by key.
+  if (onStage) {
+    for (const stage of await readStages(redis, jobId, options).catch(() => [])) onStage(stage);
+  }
   return async () => {
     await subscriber.unsubscribe(channel).catch(() => undefined);
     subscriber.disconnect();

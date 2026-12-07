@@ -2,6 +2,7 @@ import { AnthropicVertex } from '@anthropic-ai/vertex-sdk';
 import type { Logger } from '@cgp/config';
 import type { FinishReason, TextAdapter, TextRequest, TextStreamEvent } from '@cgp/contracts';
 import { normalizeError } from '../errors';
+import { refuseMedia } from './media';
 
 export interface ClaudeTextOptions {
   key: string;
@@ -47,6 +48,7 @@ export function createClaudeText(options: ClaudeTextOptions): TextAdapter {
     key: options.key,
 
     async generate(request) {
+      refuseMedia('claude', request);
       try {
         const message = await client.messages.create(body(request), { signal: request.signal });
         if (!('usage' in message)) throw new Error('Expected a complete message, got a stream');
@@ -67,6 +69,7 @@ export function createClaudeText(options: ClaudeTextOptions): TextAdapter {
     },
 
     async *stream(request): AsyncIterable<TextStreamEvent> {
+      refuseMedia('claude', request);
       try {
         const stream = client.messages.stream(body(request), { signal: request.signal });
         for await (const event of stream) {

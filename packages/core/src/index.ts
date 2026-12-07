@@ -101,6 +101,7 @@ export {
   type StoryboardAssembleHandlerDeps,
 } from './handlers/storyboard-assemble';
 export { createTextHandlers, type TextHandlerDeps } from './handlers/text';
+export { createScriptHandler, type ScriptHandlerDeps } from './handlers/script';
 export {
   ModerationUnavailable,
   postCheckOutput,
@@ -128,6 +129,39 @@ export {
 export { fitToFrame, INSTAGRAM_FRAME, INSTAGRAM_FRAMES, type InstagramFrame } from './media';
 export { storeReferenceImage, type ReferenceImageResult } from './references';
 export { MAX_CLIP_BYTES, storeSceneClip, type SceneClipResult } from './scene-clips';
+export {
+  finishSourceVideoUpload,
+  MAX_SOURCE_VIDEO_BYTES,
+  SOURCE_VIDEO_TYPES,
+  sourceVideoMedia,
+  sourceVideos,
+  startSourceVideoUpload,
+  type FinishSourceVideoResult,
+  type SourceVideoView,
+  type StartSourceVideoResult,
+} from './source-videos';
+export {
+  CAPTION_BURN,
+  CAPTION_LANGUAGES,
+  MAX_CAPTION_SECONDS,
+  VIDEO_CAPTIONS,
+  captionFile,
+  captionsEstimate,
+  checkCues,
+  isCaptionLanguage,
+  saveCaptionEdit,
+  startCaptionBurn,
+  startVideoCaptions,
+  videoCaptions,
+  type CaptionLanguage,
+  type CaptionTrackView,
+  type VideoCaptionsView,
+} from './video-captions';
+export { createVideoCaptionsHandlers, type VideoCaptionsHandlerDeps } from './handlers/video-captions';
+export { cuesFromWords, segmentOptionsFor, type CaptionCue } from './captions/segment';
+export { toSrt, toVtt } from './captions/subtitles';
+export { CAPTION_STYLE_PRESETS, isCaptionStyleKey, type CaptionStyleKey } from './captions/styles';
+export { probeVideo, type VideoProbe } from './render/probe';
 export { ffmpeg, ffmpegAvailable, RenderFailed, type FfmpegOptions } from './render/ffmpeg';
 export { sampleFrames } from './render/frames';
 export { fontDir } from './render/fonts';

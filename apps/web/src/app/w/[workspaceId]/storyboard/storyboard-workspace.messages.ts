@@ -5,7 +5,8 @@ export const storyboardWorkspaceMessages = defineMessages(
     // Toasts and inline errors
     createBoardFailed: 'Could not create the board. Try again.',
     scriptToScenesFailed: 'Could not generate scenes from script.',
-    scenesCreated: 'Created {n} scenes following script continuity.',
+    scenesCreated: 'Created {n} scenes from your script.',
+    scenesAppended: 'Added {n} scenes after your existing ones — nothing was removed.',
     imageUploadFailed: 'That image could not be uploaded.',
     imageUploaded: 'Scene image uploaded as keyframe anchor.',
     clipUploadFailed: 'That clip could not be uploaded.',
@@ -58,10 +59,10 @@ export const storyboardWorkspaceMessages = defineMessages(
     editScript: 'Edit script',
     followScript: '+ Follow a script',
     scriptHelp:
-      "Type or paste your narrative screenplay. Omni will follow this overall context across every shot, handing off each scene's last frame into the next scene for continuous visual flow.",
+      "Paste your story. Save script adds it as background to every scene you film, so each clip knows what it is part of; a scene's own prompt still decides what happens in it. Generate scenes from script has the AI split it into 2–6 shots, added after any scenes you already have. Scenes without their own image continue from the last frame of the scene before.",
     scriptPlaceholder:
       'e.g. Scene 1: Spiderman sitting atop skyscraper girder overlooking the bustling city.\nScene 2: Looking down at his dangling legs holding a takeout food box.\nScene 3: Peter Parker pulls up mask eating a slice on the beam.',
-    continuityNote: '✨ Google Flow Continuity: Scene chaining enabled',
+    continuityNote: 'Scene chaining on: each scene continues from the last',
     saveScript: 'Save Script',
     breakingIntoScenes: 'Breaking into scenes…',
     generateFromScript: '✨ Generate scenes from script',
@@ -83,6 +84,7 @@ export const storyboardWorkspaceMessages = defineMessages(
     sourceUploaded: 'Your own clip, used as-is',
     sourceImage: 'Animated from your image as the first frame',
     sourceContinues: "Continues from scene {n}'s last frame",
+    endsOnNext: "→ Ends on scene {n}'s image, for a seamless cut",
     sourceWords: 'Filmed from your words',
     sceneInputAlt: 'Scene {n} input',
     image: 'Image',
@@ -114,7 +116,8 @@ export const storyboardWorkspaceMessages = defineMessages(
   {
     createBoardFailed: '无法创建故事板，请重试。',
     scriptToScenesFailed: '无法根据脚本生成场景。',
-    scenesCreated: '已按脚本连贯性创建 {n} 个场景。',
+    scenesCreated: '已根据脚本创建 {n} 个场景。',
+    scenesAppended: '已在现有场景之后添加 {n} 个场景，没有删除任何内容。',
     imageUploadFailed: '该图片上传失败。',
     imageUploaded: '场景图片已上传，作为关键帧锚点。',
     clipUploadFailed: '该片段上传失败。',
@@ -163,10 +166,10 @@ export const storyboardWorkspaceMessages = defineMessages(
     editScript: '编辑脚本',
     followScript: '+ 按脚本创作',
     scriptHelp:
-      '输入或粘贴你的叙事剧本。Omni 会在每个镜头中遵循整体情境，并把每个场景的最后一帧衔接到下一个场景，让画面连贯流畅。',
+      '粘贴你的故事。“保存脚本”会把它作为背景加入你拍摄的每个场景，让每个片段知道自己属于哪个故事；场景自己的提示词仍决定其中发生的事。“根据脚本生成场景”会让 AI 把它拆成 2–6 个镜头，添加在已有场景之后。没有自己图片的场景会从上一个场景的最后一帧继续。',
     scriptPlaceholder:
       '例如：场景 1：蜘蛛侠坐在摩天大楼的钢梁上，俯瞰繁华的城市。\n场景 2：低头看着自己悬空的双腿，手里拿着外卖餐盒。\n场景 3：彼得·帕克掀起面罩，在钢梁上吃着一块披萨。',
-    continuityNote: '✨ Google Flow 连贯性：已启用场景衔接',
+    continuityNote: '场景衔接已开启：每个场景接续上一个',
     saveScript: '保存脚本',
     breakingIntoScenes: '正在拆分场景…',
     generateFromScript: '✨ 根据脚本生成场景',
@@ -186,6 +189,7 @@ export const storyboardWorkspaceMessages = defineMessages(
     sourceUploaded: '你自己的片段，原样使用',
     sourceImage: '以你的图片为首帧生成动画',
     sourceContinues: '承接场景 {n} 的最后一帧',
+    endsOnNext: '→ 结尾落在场景 {n} 的图片上，无缝衔接',
     sourceWords: '根据你的文字拍摄',
     sceneInputAlt: '场景 {n} 输入',
     image: '图片',

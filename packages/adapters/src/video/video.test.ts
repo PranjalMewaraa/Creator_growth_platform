@@ -76,6 +76,32 @@ describe('the Veo adapter', () => {
     });
   });
 
+  it('sends an end frame as lastFrame in the instance, beside the start image', async () => {
+    const { adapter, calls } = veoWith([{ body: { name: 'operations/abc' } }]);
+    const startImage = { data: new Uint8Array([1, 2, 3]), mimeType: 'image/png' };
+    const endImage = { data: new Uint8Array([4, 5, 6]), mimeType: 'image/jpeg' };
+    await adapter.submit({ ...request, startImage, endImage });
+    const body = calls[0]?.body as {
+      instances: Array<Record<string, unknown>>;
+      parameters: Record<string, unknown>;
+    };
+    expect(body.instances[0]).toMatchObject({
+      image: { bytesBase64Encoded: 'AQID', mimeType: 'image/png' },
+      lastFrame: { bytesBase64Encoded: 'BAUG', mimeType: 'image/jpeg' },
+    });
+    expect(body.parameters).not.toHaveProperty('lastFrame');
+  });
+
+  it('drops an end frame that has no start image to interpolate from', async () => {
+    const { adapter, calls } = veoWith([{ body: { name: 'operations/abc' } }]);
+    await adapter.submit({
+      ...request,
+      endImage: { data: new Uint8Array([4, 5, 6]), mimeType: 'image/jpeg' },
+    });
+    const body = calls[0]?.body as { instances: Array<Record<string, unknown>> };
+    expect(body.instances[0]).not.toHaveProperty('lastFrame');
+  });
+
   it('reports an operation still running', async () => {
     const { adapter } = veoWith([{ body: { done: false } }]);
     expect(await adapter.poll('operations/abc')).toEqual({ status: 'running' });

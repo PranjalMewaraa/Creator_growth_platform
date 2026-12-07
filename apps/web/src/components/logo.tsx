@@ -15,7 +15,7 @@ export function Logo({ className, compact = false }: { className?: string; compa
         </svg>
       </span>
       {compact ? null : (
-        <span className="text-base font-semibold tracking-tight text-ink">Creator Growth</span>
+        <span className="text-base font-semibold tracking-tight text-ink">Lumex Media</span>
       )}
     </span>
   );

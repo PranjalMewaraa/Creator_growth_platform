@@ -21,10 +21,12 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Cards sit visibly above the canvas; secondary text stays readable (zinc 400 and up). */
-  --color-canvas: #0f0f11;
-  --color-surface: #18181b;
-  --color-raised: #222226;
-  --color-line: #2e2e33;
+  /* Deep Charcoal (#18181C) is the brand ground: the canvas sits a step under it so cards in
+     the brand charcoal still read as raised. */
+  --color-canvas: #111114;
+  --color-surface: #18181c;
+  --color-raised: #222228;
+  --color-line: #2f2f37;
   --color-ink: #f5f5f4;
   --color-muted: #a1a1aa;
   --color-faint: #8b8b94;
@@ -39,10 +41,22 @@
    * #000000 only to avoid a literal black token, and the difference between the two is
    * negligible at this luminance.
    */
-  --color-accent: #bf00ff;
-  --color-accent-ink: #050007;
+  /* Acid Lime is the primary (brand palette): every `bg-accent`/`text-accent`/`border-accent`
+     is lime. Charcoal on it measures 13:1 and lime text on the canvas 12:1, so it is safe at
+     any size, which the old #BF00FF never was. */
+  --color-accent: #b8f500;
+  --color-accent-ink: #18181c;
+  --color-lime: #b8f500;
+  --color-lime-ink: #18181c;
+  /* Electric Violet, the secondary: blocks and glows that sit beside the lime. White on it
+     measures 5.6:1; violet as small text on the canvas is only about 3:1, so it is never used
+     for small text. */
+  --color-violet: #723bfa;
+  --color-violet-ink: #ffffff;
   --color-hot: #ff5a1f;
-  --color-good: #3ddc97;
+  /* Success reads in the brand's lime rather than a separate green, so the two never sit side
+     by side as near-miss colours. */
+  --color-good: #b8f500;
   --color-bad: #ff7a7a;
   /* AI surfaces only (the engine, the agent): a neon pair with a glow, left alone — a
    * different violet from the accent on purpose, so an AI-attributed surface still reads as
@@ -50,8 +64,8 @@
   --color-ai: #8b5cf6;
   --color-ai-hot: #d946ef;
   /* The gradient partner for the chrome's glow (WP53/54/64): same purple family as the accent. */
-  --color-neon: #bf00ff;
-  --color-neon-hot: #e94cff;
+  --color-neon: #b8f500;
+  --color-neon-hot: #723bfa;
 
   /*
    * Type scale (WP42). Six steps, each with the job it does, because `text-sm text-muted` was
@@ -267,6 +281,39 @@ html,
     0 0 0 1px color-mix(in oklab, var(--color-neon) 55%, transparent),
     0 10px 32px -10px color-mix(in oklab, var(--color-neon-hot) 60%, transparent),
     0 0 44px -16px color-mix(in oklab, var(--color-neon) 65%, transparent);
+}
+
+/*
+ * Home's Swiss × cyberpunk language: a blueprint grid behind the page, a chromatic split on
+ * the one big headline, scanlines over art. All three are decoration on surfaces no body text
+ * sits on, so none of them moves a contrast ratio.
+ */
+@utility cyber-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+@utility chroma {
+  text-shadow:
+    -2px 0 rgb(184 245 0 / 0.55),
+    2px 0 rgb(114 59 250 / 0.85);
+}
+@utility scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.28) 0 1px,
+    transparent 1px 3px
+  );
+}
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.35);
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 /* The two keyframes the primitives use (WP43). Both are entrances, neither is decorative. */

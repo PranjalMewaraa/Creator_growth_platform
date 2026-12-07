@@ -23,6 +23,24 @@ export const TEXT_MODELS = {
     location: 'global',
     usdPerMillion: { input: 0.25, output: 1.5 },
   },
+  /**
+   * The stronger script models a creator can pick (Phase 4, B3), for the final draft and its
+   * rewrite only. Both answered on this project's global endpoint on 2026-12-04 (3.5 Flash is
+   * GA; 3.1 Pro is served only as a preview id). Rates from the Vertex pricing page that day,
+   * standard tier, prompts under 200K tokens; thinking tokens bill as output.
+   */
+  'gemini-3.5-flash': {
+    provider: 'gemini',
+    model: 'gemini-3.5-flash',
+    location: 'global',
+    usdPerMillion: { input: 1.5, output: 7.5 },
+  },
+  'gemini-3.1-pro': {
+    provider: 'gemini',
+    model: 'gemini-3.1-pro-preview',
+    location: 'global',
+    usdPerMillion: { input: 2, output: 12 },
+  },
   /** Scripts. */
   'claude-haiku': {
     provider: 'claude',
@@ -189,6 +207,9 @@ export const VIDEO_MODELS = {
       durationSeconds: { min: 8, max: 8, step: 8 },
       // It takes a still to start from, which is what WP38 films a storyboard frame with.
       acceptsStartImage: true,
+      // First and last frame together (`lastFrame`): tested 2026-11-07, landed on the given
+      // end frame exactly. A Storyboard scene ends on the next scene's keyframe with it.
+      acceptsEndImage: true,
       acceptsReferenceImages: false,
       maxReferenceImages: 0,
       generatesAudio: false,
@@ -321,6 +342,30 @@ export function voiceCostInr(key: VoiceModelKey, characters: number): number {
 
 export function isVoiceModelKey(key: string): key is VoiceModelKey {
   return key in VOICE_MODELS;
+}
+
+/**
+ * Speech to text, for captions on a creator's own uploaded video (video captions, Phase 1).
+ * chirp_3 is served only on regional endpoints; `us` is where the project's other calls go.
+ * The rate is V2 standard recognition as last published ($0.016 a minute); Google's pricing
+ * page could not be read on 2026-12-04, so confirm it before the per-minute credit is final.
+ */
+export const SPEECH_MODELS = {
+  'chirp-3': { model: 'chirp_3', location: 'us', usdPerMinute: 0.016 },
+} as const;
+
+export type SpeechModelKey = keyof typeof SPEECH_MODELS;
+
+export const SPEECH_MODEL_KEYS = Object.keys(SPEECH_MODELS) as SpeechModelKey[];
+
+/** What a transcription cost in rupees, by the seconds billed. */
+export function speechCostInr(key: SpeechModelKey, seconds: number): number {
+  const usd = (seconds / 60) * SPEECH_MODELS[key].usdPerMinute;
+  return Number((usd * INR_PER_USD).toFixed(4));
+}
+
+export function isSpeechModelKey(key: string): key is SpeechModelKey {
+  return key in SPEECH_MODELS;
 }
 
 /** What a call cost in rupees, for cost_telemetry (plan section 18). */

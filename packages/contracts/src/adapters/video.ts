@@ -16,6 +16,13 @@ export interface VideoRequest {
    */
   startImage?: MediaBytes;
   /**
+   * The frame the clip must end on: the model interpolates from `startImage` to this, so a
+   * Storyboard scene can land exactly on the next scene's keyframe and the cut between them is
+   * seamless. Only ever sent together with `startImage`, and only to models whose capability
+   * says `acceptsEndImage`.
+   */
+  endImage?: MediaBytes;
+  /**
    * Pictures the model should stay consistent with (WP63), the video-model equivalent of
    * `ImageRequest.references` — distinct from `startImage`, which is one literal first frame,
    * not a style or subject reference. Only models whose capability says

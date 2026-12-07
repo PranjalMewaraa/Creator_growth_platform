@@ -16,11 +16,13 @@ import {
   createPublishHandler,
   type JobHandler,
   createImageHandlers,
+  createScriptHandler,
   createTextHandlers,
   createRedrawFrameHandler,
   createStoryboardAssembleHandler,
   createStoryboardHandler,
   createVideoHandlers,
+  createVideoCaptionsHandlers,
   generators,
   processJob,
   publishDelta,
@@ -87,16 +89,29 @@ const stopTrendIngestion = startTrendIngestion(
 // Pays the connection and token cost before the first job does (D17). Best effort, in the
 // background: the worker takes work whether or not it finishes.
 void warmProviders(providers, log);
+const textHandlers = createTextHandlers({
+  db,
+  registry: generators,
+  adapters: providers.text,
+  moderation: providers.moderation,
+  publishDelta: (jobId, text) => publishDelta(connection, jobId, text),
+  costInr: providers.textCostInr,
+  providerLabel: providers.mode === 'real' ? 'vertex' : 'fake',
+});
 const handlers = {
   ...baseHandlers,
-  ...createTextHandlers({
+  ...textHandlers,
+  // Scripts go through the writers' room (Phase 4); one compiled before it existed still
+  // runs through the plain text handler.
+  script: createScriptHandler({
     db,
     registry: generators,
     adapters: providers.text,
     moderation: providers.moderation,
-    publishDelta: (jobId, text) => publishDelta(connection, jobId, text),
+    publishStage: (jobId, stage) => publishStage(connection, jobId, stage),
     costInr: providers.textCostInr,
     providerLabel: providers.mode === 'real' ? 'vertex' : 'fake',
+    legacy: textHandlers.script,
   }),
   ...createImageHandlers({
     db,
@@ -159,6 +174,19 @@ const handlers = {
     ffmpeg: { bin: resolveToolPath(env.FFMPEG_PATH) },
     logo: (workspaceId) => workspaceLogo(db, providers.store, workspaceId),
     providerLabel: 'ffmpeg',
+  }),
+  // Captions for a creator's own uploaded video: Chirp 3 for the words, ffmpeg for the rest.
+  ...createVideoCaptionsHandlers({
+    db,
+    store: providers.store,
+    speech: providers.speech,
+    ffmpeg: { bin: resolveToolPath(env.FFMPEG_PATH) },
+    speechCostInr: providers.speechCostInr,
+    // Flash-Lite watches the clip first and says what it is about: the recogniser hears far
+    // better knowing the topic (packages/core/src/captions/guidance.ts).
+    describer: providers.text['gemini-flash-lite'],
+    textCostInr: providers.textCostInr,
+    providerLabel: providers.mode === 'real' ? 'vertex' : 'fake',
   }),
   ...publishHandlers(),
 };

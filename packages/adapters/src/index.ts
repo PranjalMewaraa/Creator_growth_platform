@@ -8,6 +8,10 @@ export {
   VOICE_MODEL_KEYS,
   isVoiceModelKey,
   voiceCostInr,
+  SPEECH_MODELS,
+  isSpeechModelKey,
+  speechCostInr,
+  type SpeechModelKey,
   type VoiceModel,
   type VoiceModelKey,
   isVideoModelKey,
@@ -49,6 +53,7 @@ export { createVeoVideo, veoFrame, type VeoOptions } from './video/veo';
 export { createOmniVideo, type OmniVideoOptions } from './video/omni';
 export { createStubVideo } from './video/stub';
 export { createGoogleVoice, segmentsToSsml, type GoogleVoiceOptions } from './voice/google';
+export { createGoogleSpeech, durationSeconds, wordsFrom, type GoogleSpeechOptions } from './speech/google';
 export { mp4Info, type Mp4Info } from './video/mp4';
 export { imageSize, type ImageSize } from './image/size';
 export { createFakeText } from './text/fake';
@@ -58,6 +63,7 @@ export {
   createFakePublisher,
   createFakeVideo,
   createFakeVoice,
+  createFakeSpeech,
 } from './fakes';
 export { createGoogleModeration, TEXT_BLOCK_THRESHOLD } from './moderation/google';
 export { createInstagramPublisher } from './publishers/instagram';

@@ -51,9 +51,34 @@ export function createGeminiText(options: GeminiTextOptions): TextAdapter {
     location: options.location,
   });
 
+  // Media rides as parts ahead of the prompt: a `gs://` file Vertex reads straight from the
+  // bucket, or small inline bytes. A plain string stays a plain string, so text-only calls are
+  // exactly what they were.
+  const contents = (request: TextRequest) =>
+    request.media?.length
+      ? [
+          {
+            role: 'user',
+            parts: [
+              ...request.media.map((m) =>
+                'uri' in m
+                  ? { fileData: { fileUri: m.uri, mimeType: m.mimeType } }
+                  : {
+                      inlineData: {
+                        data: Buffer.from(m.data).toString('base64'),
+                        mimeType: m.mimeType,
+                      },
+                    },
+              ),
+              { text: request.prompt },
+            ],
+          },
+        ]
+      : request.prompt;
+
   const params = (request: TextRequest) => ({
     model: options.model,
-    contents: request.prompt,
+    contents: contents(request),
     config: {
       maxOutputTokens: request.maxOutputTokens,
       ...(request.system ? { systemInstruction: request.system } : {}),
@@ -67,7 +92,9 @@ export function createGeminiText(options: GeminiTextOptions): TextAdapter {
         : {}),
       ...(request.reasoning === 'minimal'
         ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } }
-        : {}),
+        : request.reasoning === 'low'
+          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+          : {}),
       ...(request.signal ? { abortSignal: request.signal } : {}),
     },
   });

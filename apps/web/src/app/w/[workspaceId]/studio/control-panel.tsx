@@ -225,6 +225,8 @@ export interface ControlPanelProps {
 
   videoModel: string;
   onVideoModelChange: (model: string) => void;
+  scriptModel: string;
+  onScriptModelChange: (model: string) => void;
   videoDuration: number;
   onVideoDurationChange: (duration: number) => void;
   voiceover: boolean;
@@ -301,6 +303,8 @@ export function ControlPanel({
   onImageModelChange,
   videoModel,
   onVideoModelChange,
+  scriptModel,
+  onScriptModelChange,
   videoDuration,
   onVideoDurationChange,
   voiceover,
@@ -367,8 +371,17 @@ export function ControlPanel({
   });
   const selectedTemplate = templates.find((tmpl) => tmpl.id === selectedTemplateId);
 
+  const scriptModelLabel =
+    scriptModel === 'gemini-3.1-pro'
+      ? t('scriptModelPro')
+      : scriptModel === 'gemini-3.5-flash'
+        ? t('scriptModelFlash')
+        : t('scriptModelLite');
+
   const currentModelLabel =
-    kind === 'video'
+    kind === 'script'
+      ? scriptModelLabel
+      : kind === 'video'
       ? videoModel === 'gemini-omni-1.1-flash'
         ? 'Gemini Omni 1.1'
         : 'Veo 3.1 Lite'
@@ -672,7 +685,7 @@ export function ControlPanel({
               className="tap-target size-10 sm:size-11 rounded-xl bg-[#1c1d22] border border-[#282931] flex items-center justify-center cursor-pointer hover:bg-[#24252d] hover:border-[#383946] text-[#71737e] hover:text-[#f4f4f5] transition-all disabled:opacity-40 disabled:cursor-not-allowed group"
             >
               {referenceUploading ? (
-                <span className="text-xs animate-pulse text-[#22c55e]">...</span>
+                <span className="text-xs animate-pulse text-lime">...</span>
               ) : (
                 <PlusIcon />
               )}
@@ -782,20 +795,41 @@ export function ControlPanel({
             <GridIconSmall />
           </button>
 
-          {visual ? (
+          {visual || kind === 'script' ? (
             <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={(e) => toggleDropdown('model', e.currentTarget)}
+                title={kind === 'script' ? t('scriptModelHint') : undefined}
                 className="tap-target h-7 sm:h-7.5 px-2.5 rounded-lg bg-[#1c1d22] border border-[#282931] flex items-center gap-1.5 text-xs font-medium text-[#e4e4e7] hover:border-[#383944] transition-colors cursor-pointer select-none"
               >
-                <span className="size-2 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.7)] shrink-0" />
+                <span className="size-2 rounded-full bg-lime shadow-[0_0_8px_rgba(184,245,0,0.7)] shrink-0" />
                 <span>{currentModelLabel}</span>
                 <ChevronDownSmall />
               </button>
               {activeDropdown?.name === 'model' ? (
                 <Panel anchor={activeDropdown.rect} className="min-w-48 rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl">
-                  {kind === 'video' ? (
+                  {kind === 'script' ? (
+                    <>
+                      {(
+                        [
+                          ['gemini-flash-lite', t('scriptModelLite'), t('scriptModelLiteNote')],
+                          ['gemini-3.5-flash', t('scriptModelFlash'), t('scriptModelFlashNote')],
+                          ['gemini-3.1-pro', t('scriptModelPro'), t('scriptModelProNote')],
+                        ] as const
+                      ).map(([value, label, note]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => { onScriptModelChange(value); setActiveDropdown(null); }}
+                          className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${scriptModel === value ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        >
+                          <span className="block">{label}</span>
+                          <span className="block text-[11px] font-normal text-[#7a7c87]">{note}</span>
+                        </button>
+                      ))}
+                    </>
+                  ) : kind === 'video' ? (
                     <>
                       <button
                         type="button"
@@ -977,7 +1011,7 @@ export function ControlPanel({
           busy !== null ||
           (kind === 'video' && videoSecondsBalance < (cost?.videoSeconds ?? 0))
         }
-        className="w-24 sm:w-28 flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#2ef07a] hover:bg-[#28dd6f] active:bg-[#22c75f] text-black font-semibold cursor-pointer select-none transition-all duration-150 shadow-[0_4px_22px_rgba(46,240,122,0.38)] shrink-0 self-stretch disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+        className="w-24 sm:w-28 flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-lime hover:bg-[#c9ff33] active:bg-[#a6dc00] text-black font-semibold cursor-pointer select-none transition-all duration-150 shadow-[0_4px_22px_rgba(184,245,0,0.38)] shrink-0 self-stretch disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
       >
         <span className="text-black mb-0.5">
           {busy !== null ? (
@@ -1033,7 +1067,7 @@ function DropdownList({
               }`}
           >
             <span>{option.label}</span>
-            {isSelected && <span className="text-[#22c55e]">✓</span>}
+            {isSelected && <span className="text-lime">✓</span>}
           </button>
         );
       })}

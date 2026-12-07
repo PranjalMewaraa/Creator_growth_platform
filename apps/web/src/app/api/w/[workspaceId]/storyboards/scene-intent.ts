@@ -14,6 +14,7 @@ export function sceneIntentText(
   baseScript: string | null,
   scenePrompt: string,
   anchor?: 'own' | 'previous',
+  endsOnNext = false,
 ): string {
   const story = baseScript?.trim();
   const withStory = story ? `Story: ${story}\n\nThis scene: ${scenePrompt.trim()}` : scenePrompt.trim();
@@ -28,6 +29,16 @@ export function sceneIntentText(
   // The compiled prompt no longer carries the workspace's tone/pillars/goal/brand look under
   // this (WP74, `skipWorkspaceContext` on the generate call) — a Storyboard scene is the
   // creator's own exact direction, not a brief for the AI to blend with a brand voice.
+  // With an end frame, the model is told the shot has somewhere to arrive, so the motion heads
+  // there across the eight seconds instead of jumping to it at the last moment.
+  const landing = endsOnNext
+    ? [
+        '',
+        'Ending: the clip must finish exactly on the second picture, the keyframe of the scene that',
+        'comes next. Move toward it naturally across the whole shot — the same art style, place and',
+        'characters — so the last frame matches it and the cut into the next scene is seamless.',
+      ]
+    : [];
   if (anchor === 'own') {
     return [
       base,
@@ -39,6 +50,7 @@ export function sceneIntentText(
       'unless the picture already is one). Keep the same characters, their design and clothing, the',
       'setting, the composition and the framing exactly as shown. Animate it with the motion',
       'described above; do not redesign, restyle or reinterpret anything the picture already shows.',
+      ...landing,
     ].join('\n');
   }
   if (anchor === 'previous') {
@@ -49,6 +61,7 @@ export function sceneIntentText(
       'the same art style (never switch a cartoon or illustrated look to a photorealistic one), the',
       'same place, the same people and their clothing, the same objects and the same light and',
       'colour as that picture, and continue the motion from where it left off.',
+      ...landing,
     ].join('\n');
   }
   return base;
@@ -84,11 +97,13 @@ export function sceneVideoInput(
   scene: { id: string; references: Array<{ key: string }> },
   previousScene: { lastFrameKey: string | null } | undefined,
   chosen: { aspectRatio: string; targetDurationSeconds: number; videoModel: string },
-): { anchor?: 'own' | 'previous'; fields: Record<string, unknown> } {
+  nextScene?: { references: Array<{ key: string }> },
+): { anchor?: 'own' | 'previous'; endsOnNext: boolean; fields: Record<string, unknown> } {
   const { keys, anchor } = sceneReferenceKeys(scene, previousScene);
   const startImageKey = keys[0];
   if (!startImageKey) {
     return {
+      endsOnNext: false,
       fields: {
         aspectRatio: chosen.aspectRatio,
         targetDurationSeconds: chosen.targetDurationSeconds,
@@ -96,13 +111,19 @@ export function sceneVideoInput(
       },
     };
   }
+  // End-frame transition: when the next scene has a keyframe of its own, this clip is filmed to
+  // land on it (Veo interpolates first frame to last), so the two scenes meet on the same
+  // picture. Only beside a start image — Veo takes an end frame only with one.
+  const endImageKey = nextScene?.references[0]?.key;
   return {
     anchor,
+    endsOnNext: Boolean(endImageKey),
     fields: {
       aspectRatio: chosen.aspectRatio === '9:16' ? '9:16' : '16:9',
       targetDurationSeconds: 8,
       videoModel: FRAME_MODEL,
       startImageKey,
+      ...(endImageKey ? { endImageKey } : {}),
     },
   };
 }

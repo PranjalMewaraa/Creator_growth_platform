@@ -4,6 +4,8 @@ export * from './content';
 export * from './identity';
 export * from './jobs';
 export * from './publishing';
+export * from './source-videos';
 export * from './storyboards';
 export * from './tenancy';
 export * from './trends';
+export * from './caption-tracks';

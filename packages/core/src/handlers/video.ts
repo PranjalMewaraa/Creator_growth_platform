@@ -117,6 +117,9 @@ interface VideoJobInput {
   /** A Storyboard scene's own uploaded keyframe, by store key: filmed as the literal first frame
    *  (image-to-video) rather than offered as a loose reference the model may reinterpret. */
   startImageKey?: unknown;
+  /** The next Storyboard scene's keyframe, by store key: this clip is filmed to end on it, so
+   *  the cut into that scene is seamless. Only used together with a start image. */
+  endImageKey?: unknown;
   /** Ask the model for its own sound effects and ambience (a Storyboard scene). */
   generateAudio?: unknown;
   /** Off for a reel that should stay silent or carry only the scenes' own sound, not a spoken
@@ -168,6 +171,7 @@ async function renderScene(
   startImage?: MediaBytes,
   references?: MediaBytes[],
   generateAudio?: boolean,
+  endImage?: MediaBytes,
 ): Promise<{ ok: true; clip: GeneratedClip } | { ok: false; code: string; blocked: boolean }> {
   const ask = {
     aspectRatio,
@@ -192,8 +196,11 @@ async function renderScene(
     return { ok: false, code: first?.message ?? 'UNSUPPORTED', blocked: false };
   }
 
+  // An end frame only means something beside a start frame, and only to a model that says it
+  // interpolates between the two; any other model films from the start frame alone.
+  const land = Boolean(animate && startImage && endImage && capability?.acceptsEndImage === true);
   log.info(
-    { adapter: adapter.key, animating: Boolean(animate && startImage) },
+    { adapter: adapter.key, animating: Boolean(animate && startImage), landing: land },
     animate && startImage ? 'filming the approved frame' : 'filming from the words',
   );
   const { operationId } = await adapter.submit({
@@ -201,6 +208,7 @@ async function renderScene(
     negativePrompt: NEGATIVE_PROMPT,
     ...ask,
     ...(animate && startImage ? { startImage } : {}),
+    ...(land && endImage ? { endImage } : {}),
     ...(references?.length ? { references } : {}),
     ...(generateAudio ? { generateAudio } : {}),
   });
@@ -445,6 +453,11 @@ export function createVideoHandlers(deps: VideoHandlerDeps): Record<string, JobH
           : index === 0 && typeof input.startImageKey === 'string'
             ? await readFrame(deps, input.startImageKey, log)
             : undefined;
+        // A Storyboard scene (always one shot, index 0) landing on the next scene's keyframe.
+        const endImage =
+          startImage && index === 0 && typeof input.endImageKey === 'string'
+            ? await readFrame(deps, input.endImageKey, log)
+            : undefined;
         const filmingFrom = Date.now();
         say({
           key: `scene-${index}`,
@@ -465,6 +478,7 @@ export function createVideoHandlers(deps: VideoHandlerDeps): Record<string, JobH
           startImage,
           references,
           input.generateAudio === true,
+          endImage,
         );
         if (!result.ok) {
           blocked ||= result.blocked;

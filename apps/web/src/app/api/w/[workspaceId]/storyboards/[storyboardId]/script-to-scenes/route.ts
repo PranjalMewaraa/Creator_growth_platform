@@ -102,8 +102,18 @@ export const POST = withRequestContext(async (request: Request, { params }: Cont
     plannedScenes = [script];
   }
 
-  const replaceExisting = body?.replaceExisting ?? true;
-  if (replaceExisting) {
+  // Never throws away work: the existing scenes are replaced only when every one of them is
+  // still empty (no prompt, no image, no clip, nothing filming). Otherwise the planned scenes
+  // are added after them, and the response says so.
+  const boardIsEmpty = board.scenes.every(
+    (scene) =>
+      !scene.prompt.trim() &&
+      (scene.references?.length ?? 0) === 0 &&
+      !scene.videoUrl &&
+      !scene.jobId,
+  );
+  const replaced = (body?.replaceExisting ?? true) && boardIsEmpty;
+  if (replaced) {
     await clearStoryboardScenes(db, workspaceId, storyboardId);
   }
 
@@ -112,5 +122,9 @@ export const POST = withRequestContext(async (request: Request, { params }: Cont
   }
 
   const updated = await findStoryboard(db, workspaceId, storyboardId);
-  return Response.json({ storyboard: updated, generatedScenesCount: plannedScenes.length });
+  return Response.json({
+    storyboard: updated,
+    generatedScenesCount: plannedScenes.length,
+    appended: !replaced && board.scenes.length > 0,
+  });
 });

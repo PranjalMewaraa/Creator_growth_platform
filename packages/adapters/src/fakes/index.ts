@@ -11,6 +11,7 @@ import {
   type Publisher,
   type TargetPlatform,
   type VideoAdapter,
+  type SpeechAdapter,
   type VoiceAdapter,
 } from '@cgp/contracts';
 import { colourFor, silentWav, solidPng } from './media';
@@ -143,6 +144,35 @@ export function createFakeVoice(key = 'fake-voice'): VoiceAdapter {
           durationSeconds: Number(at.toFixed(2)),
           segmentStartsSeconds,
         };
+      });
+    },
+  };
+}
+
+/**
+ * A transcript that never leaves the process: a fixed sentence, spoken evenly across the audio
+ * at a natural pace, so caption segmentation and the editor have real-looking words to work on.
+ */
+export function createFakeSpeech(key = 'fake-speech'): SpeechAdapter {
+  const sentence =
+    'This is a fake transcript. Every word here is timed evenly, so the captions look real. ' +
+    'Switch PROVIDERS to real to hear the actual video.';
+  return {
+    key,
+    maxSeconds: 20 * 60,
+    transcribe(request) {
+      return attempt(() => {
+        const tokens = sentence.split(/\s+/);
+        const words = [];
+        const step = 0.4;
+        for (let at = 0.2, i = 0; at + step <= request.durationSeconds; at += step, i++) {
+          words.push({
+            text: tokens[i % tokens.length]!,
+            startSeconds: Number(at.toFixed(2)),
+            endSeconds: Number((at + step * 0.85).toFixed(2)),
+          });
+        }
+        return { words, languageCode: request.languageCodes[0], billedSeconds: request.durationSeconds };
       });
     },
   };

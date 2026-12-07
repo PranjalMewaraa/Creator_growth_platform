@@ -262,13 +262,22 @@ export function StoryboardWorkspace({
       show({ tone: 'bad', message: t('scriptToScenesFailed') });
       return;
     }
-    const data = (await r.json()) as { storyboard: BoardDetail; generatedScenesCount: number };
+    const data = (await r.json()) as {
+      storyboard: BoardDetail;
+      generatedScenesCount: number;
+      appended?: boolean;
+    };
     if (data.storyboard) {
       setBoard(data.storyboard);
       setBoards((curr) =>
         curr.map((b) => (b.id === board.id ? { ...b, sceneCount: data.storyboard.scenes.length } : b)),
       );
-      show({ tone: 'good', message: t('scenesCreated', { n: data.generatedScenesCount }) });
+      show({
+        tone: 'good',
+        message: t(data.appended ? 'scenesAppended' : 'scenesCreated', {
+          n: data.generatedScenesCount,
+        }),
+      });
     }
   }
 
@@ -651,7 +660,7 @@ export function StoryboardWorkspace({
                 }}
                 placeholder={t('newBoardPlaceholder')}
                 autoFocus
-                className="h-8 w-full rounded-lg border border-line bg-canvas px-2.5 text-xs text-ink outline-none placeholder:text-faint focus:border-emerald-500/80"
+                className="h-8 w-full rounded-lg border border-line bg-canvas px-2.5 text-xs text-ink outline-none placeholder:text-faint focus:border-lime/80"
               />
               <Button
                 variant="secondary"
@@ -699,7 +708,7 @@ export function StoryboardWorkspace({
                         if (e.key === 'Escape') setIsEditingTitle(false);
                       }}
                       autoFocus
-                      className="rounded border border-line bg-raised px-2 py-0.5 text-lg font-bold text-ink outline-none focus:border-emerald-500"
+                      className="rounded border border-line bg-raised px-2 py-0.5 text-lg font-bold text-ink outline-none focus:border-lime"
                     />
                   ) : (
                     <h2
@@ -761,10 +770,10 @@ export function StoryboardWorkspace({
                     className={cx(
                       'flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold shadow-md transition-all',
                       pendingAssembly || assembling
-                        ? 'cursor-wait bg-emerald-500/70 text-black'
+                        ? 'cursor-wait bg-lime/70 text-black'
                         : totalScenes === 0
                           ? 'cursor-not-allowed bg-raised text-faint'
-                          : 'bg-[#00DC82] text-black hover:bg-[#00E58F] active:scale-95 shadow-emerald-500/20',
+                          : 'bg-lime text-black hover:bg-[#c9ff33] active:scale-95 shadow-lime/20',
                     )}
                   >
                     <span>▶</span>
@@ -853,6 +862,17 @@ export function StoryboardWorkspace({
                       key={scene.id}
                       base={base}
                       scene={scene}
+                      // The same rule the server applies (scene-intent.ts): a start picture of its
+                      // own, or the previous scene's last frame, plus a keyframe on the next scene.
+                      endsOnNext={
+                        (scene.references.length > 0 ||
+                          board.scenes.some(
+                            (s) => s.index === scene.index - 1 && Boolean(s.videoUrl),
+                          )) &&
+                        board.scenes.some(
+                          (s) => s.index === scene.index + 1 && s.references.length > 0,
+                        )
+                      }
                       onPromptChange={(prompt) => patchSceneLocal(scene.id, { prompt })}
                       onPromptSave={(prompt) => void saveScenePrompt(scene.id, prompt)}
                       onUploadReference={(file) => void uploadReference(scene.id, file)}
@@ -931,7 +951,7 @@ const STATUS_STYLE: Record<
 > = {
   draft: { label: 'statusDraft', dot: 'bg-faint', ring: 'border-line/80' },
   generating: { label: 'statusGenerating', dot: 'animate-pulse bg-amber-400', ring: 'border-amber-400/40' },
-  complete: { label: 'statusComplete', dot: 'bg-emerald-400', ring: 'border-emerald-500/40' },
+  complete: { label: 'statusComplete', dot: 'bg-lime', ring: 'border-lime/40' },
   failed: { label: 'statusFailed', dot: 'bg-red-400', ring: 'border-red-500/40' },
 };
 
@@ -949,9 +969,12 @@ function SceneRow({
   onRemove,
   onComplete,
   onFailed,
+  endsOnNext,
 }: {
   base: string;
   scene: SceneView;
+  /** This scene will be filmed to end on the next scene's keyframe. */
+  endsOnNext: boolean;
   onPromptChange: (prompt: string) => void;
   onPromptSave: (prompt: string) => void;
   onUploadReference: (file: File) => void;
@@ -1111,6 +1134,13 @@ function SceneRow({
             <span className="text-xs font-semibold text-ink">{t(status.label)}</span>
           </div>
           <p className="text-[11px] leading-snug text-muted">{source}</p>
+          {/* Mirrors sceneVideoInput: a scene filmed from a picture lands on the next scene's own
+              keyframe, so the cut between them is seamless. */}
+          {!uploaded && endsOnNext ? (
+            <p className="text-[11px] leading-snug text-accent">
+              {t('endsOnNext', { n: scene.index + 2 })}
+            </p>
+          ) : null}
           {scene.error && <p className="text-[11px] text-bad">{scene.error}</p>}
 
           {!uploaded && (
@@ -1192,7 +1222,7 @@ function FinalStage({
       <div
         className={cx(
           'flex flex-col gap-3 rounded-2xl border bg-[#121316] p-4',
-          finalVideoUrl ? 'border-emerald-500/40' : 'border-line/80',
+          finalVideoUrl ? 'border-lime/40' : 'border-line/80',
         )}
       >
         <div className="flex items-center justify-between text-[11px]">
@@ -1204,7 +1234,7 @@ function FinalStage({
           <span className="font-mono text-faint">{progress}%</span>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-raised">
-          <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${progress}%` }} />
         </div>
 
         {finalVideoUrl ? (
@@ -1234,7 +1264,7 @@ function FinalStage({
             'h-9 rounded-lg text-xs font-semibold transition-colors',
             !canAssemble || assembling
               ? 'cursor-not-allowed bg-raised text-faint'
-              : 'bg-[#00DC82] text-black hover:bg-[#00E58F]',
+              : 'bg-lime text-black hover:bg-[#c9ff33]',
           )}
         >
           {assembling ? t('assembling') : finalVideoUrl ? t('reassemble') : t('assembleFinal')}

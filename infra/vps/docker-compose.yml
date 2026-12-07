@@ -1,0 +1,52 @@
+# Production VPS: the render worker and Redis. The web app and the landing page run on Vercel
+# (docs/deploy-vercel-vps.md). Postgres is Neon; media is GCS.
+#
+# Lives in the repository at infra/vps; run from there on the server:
+#   docker compose up -d --build
+#
+# Secrets are never in the repository. They sit next to the checkout, in /opt/lumex:
+#   /opt/lumex/worker.env           the worker's environment
+#   /opt/lumex/secrets/users.acl    the Redis user and its password
+#   /opt/lumex/certs/               the TLS certificate Redis serves to Vercel
+
+name: lumex
+
+services:
+  redis:
+    image: redis:8-alpine
+    command: ['redis-server', '/usr/local/etc/redis/redis.conf']
+    restart: unless-stopped
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - /opt/lumex/secrets/users.acl:/etc/redis/users.acl:ro
+      - /opt/lumex/certs:/certs:ro
+      - redis-data:/data
+    # Only the TLS port is published, for Vercel. The plain port (6379) stays inside the
+    # Docker network, where the worker uses it.
+    ports:
+      - '6380:6380'
+    mem_limit: 640m
+    logging: &logs
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: apps/worker/Dockerfile
+    image: lumex-worker:latest
+    restart: unless-stopped
+    env_file: /opt/lumex/worker.env
+    depends_on:
+      - redis
+    # Leaves room for Redis and the system on a 4 GB box. Renders run one at a time
+    # (apps/worker/src/main.ts, CONCURRENCY.render = 1).
+    mem_limit: 3g
+    # Lets the worker finish writing a job's state before it is stopped on deploy.
+    stop_grace_period: 60s
+    logging: *logs
+
+volumes:
+  redis-data:

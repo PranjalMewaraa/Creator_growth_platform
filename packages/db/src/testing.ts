@@ -39,7 +39,7 @@ export async function createTestWorkspace(
   return workspace.id;
 }
 
-export { METERING_RATES_V1 } from './seed';
+export { METERING_RATES_V1, METERING_RATES_V2, METERING_RATES_V3 } from './seed';
 
 /** Metering rates in force from now on, as the seed writes them. */
 export async function insertMeteringRates(

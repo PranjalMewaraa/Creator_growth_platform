@@ -59,6 +59,13 @@ export const controlPanelMessages = defineMessages(
     kindVideo: 'Video',
 
     modelCurrent: '{name} (current)',
+    scriptModelLite: 'Flash-Lite',
+    scriptModelLiteNote: 'Fast and cheapest',
+    scriptModelFlash: 'Gemini 3.5 Flash',
+    scriptModelFlashNote: 'Sharper final draft',
+    scriptModelPro: 'Gemini 3.1 Pro',
+    scriptModelProNote: 'Strongest writing, costs most',
+    scriptModelHint: 'The model that writes and edits the final draft',
     decreaseCount: 'Fewer images',
     increaseCount: 'More images',
 
@@ -136,6 +143,13 @@ export const controlPanelMessages = defineMessages(
     kindVideo: '视频',
 
     modelCurrent: '{name}（当前）',
+    scriptModelLite: 'Flash-Lite',
+    scriptModelLiteNote: '最快，最省积分',
+    scriptModelFlash: 'Gemini 3.5 Flash',
+    scriptModelFlashNote: '终稿更精炼',
+    scriptModelPro: 'Gemini 3.1 Pro',
+    scriptModelProNote: '写作最强，积分最多',
+    scriptModelHint: '负责撰写和修改终稿的模型',
     decreaseCount: '减少图片数量',
     increaseCount: '增加图片数量',
 

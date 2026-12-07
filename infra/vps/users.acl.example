@@ -1,0 +1,9 @@
+# Copy to /opt/lumex/secrets/users.acl on the server and replace CHANGE_ME with the password
+# from: openssl rand -hex 32
+# (hex, so it needs no escaping inside a redis:// URL).
+#
+# The default user is off, so only "lumex" with this password can connect. It can run
+# everything BullMQ needs, but not wipe the database, change the configuration or shut
+# Redis down.
+user default off
+user lumex on >CHANGE_ME ~* &* +@all -flushall -flushdb -config -debug -shutdown -module -acl -replicaof -slaveof -save -bgsave -bgrewriteaof -monitor

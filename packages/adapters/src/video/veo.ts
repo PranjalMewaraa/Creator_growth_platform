@@ -140,6 +140,16 @@ export function createVeoVideo(options: VeoOptions): VideoAdapter {
                       },
                     }
                   : {}),
+                // The frame to land on, interpolated to from `image`. Vertex only accepts it
+                // beside a start image, and it belongs in the instance, not the parameters.
+                ...(request.startImage && request.endImage
+                  ? {
+                      lastFrame: {
+                        bytesBase64Encoded: base64(request.endImage.data),
+                        mimeType: request.endImage.mimeType,
+                      },
+                    }
+                  : {}),
               },
             ],
             parameters: {

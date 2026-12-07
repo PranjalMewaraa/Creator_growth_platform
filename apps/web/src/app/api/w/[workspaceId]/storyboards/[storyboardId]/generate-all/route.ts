@@ -48,11 +48,12 @@ export const POST = withRequestContext(async (request: Request, { params }: Cont
   const failed: Array<{ sceneId: string; reason: string }> = [];
   for (const scene of pending) {
     const previousScene = board.scenes.find((s) => s.index === scene.index - 1);
-    const { anchor, fields } = sceneVideoInput(scene, previousScene, {
+    const nextScene = board.scenes.find((s) => s.index === scene.index + 1);
+    const { anchor, endsOnNext, fields } = sceneVideoInput(scene, previousScene, {
       aspectRatio,
       targetDurationSeconds,
       videoModel,
-    });
+    }, nextScene);
     const prompt =
       scene.prompt.trim() ||
       'Animate this keyframe with cinematic camera motion and realistic depth and movement.';
@@ -60,7 +61,7 @@ export const POST = withRequestContext(async (request: Request, { params }: Cont
       workspaceId,
       generatorKey: 'video',
       input: {
-        intentText: sceneIntentText(board.baseScript, prompt, anchor),
+        intentText: sceneIntentText(board.baseScript, prompt, anchor, endsOnNext),
         targetPlatform: 'instagram',
         ...fields,
         voiceover: false,

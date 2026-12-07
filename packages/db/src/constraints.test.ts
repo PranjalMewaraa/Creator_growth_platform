@@ -64,6 +64,7 @@ describe('migrations', () => {
       // Identity (A11)
       'accounts',
       'brand_kits',
+      'caption_tracks',
       'compiled_prompts',
       'compiler_profiles',
       'cost_telemetry',
@@ -81,6 +82,9 @@ describe('migrations', () => {
       'sessions',
       'slots',
       'social_accounts',
+      'source_videos',
+      'storyboard_scenes',
+      'storyboards',
       'template_previews',
       'template_versions',
       'templates',

@@ -37,11 +37,12 @@ export const POST = withRequestContext(async (request: Request, { params }: Cont
   }
 
   const previousScene = board.scenes.find((s) => s.index === scene.index - 1);
-  const { anchor, fields } = sceneVideoInput(scene, previousScene, {
+  const nextScene = board.scenes.find((s) => s.index === scene.index + 1);
+  const { anchor, endsOnNext, fields } = sceneVideoInput(scene, previousScene, {
     aspectRatio: body?.aspectRatio ?? '16:9',
     targetDurationSeconds: body?.targetDurationSeconds ?? 8,
     videoModel: body?.videoModel ?? 'gemini-omni-1.1-flash',
-  });
+  }, nextScene);
 
   const providers = getProviders();
   const result = await startGeneration(
@@ -57,7 +58,7 @@ export const POST = withRequestContext(async (request: Request, { params }: Cont
       workspaceId,
       generatorKey: 'video',
       input: {
-        intentText: sceneIntentText(board.baseScript, prompt, anchor),
+        intentText: sceneIntentText(board.baseScript, prompt, anchor, endsOnNext),
         targetPlatform: 'instagram',
         ...fields,
         // The scene's own sound (impacts, footsteps, ambience) instead of a TTS narration laid

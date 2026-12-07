@@ -8,6 +8,7 @@ import {
   type JobStatus,
   type JobView,
   type LookKey,
+  type ScriptOutput,
   type TargetPlatform,
 } from '@cgp/contracts';
 import {
@@ -85,6 +86,8 @@ interface Output {
   storyboard: Array<{ index: number; url: string; prompt: string }> | null;
   scenes: ReelScene[] | null;
   rendition: Rendition | null;
+  /** A script's parts, score card and checks, when the writers' room wrote it. */
+  script: ScriptOutput | null;
   /** The prompt this was made from, so a redraw can reuse it rather than compile a new one. */
   compiledPromptId: string;
 }
@@ -365,6 +368,9 @@ export function Studio({
   // already defaults to server side.
   const [imageModel, setImageModel] = useState<string>('gemini-flash-lite-image');
   const [videoModel, setVideoModel] = useState<string>('veo-3.1-lite');
+  // Which model writes a script's final draft (Phase 4). The cheap steps always run on
+  // Flash-Lite; the price shown comes from the server's estimate for the model picked.
+  const [scriptModel, setScriptModel] = useState<string>('gemini-flash-lite');
 
   // The templates for what is being made, plain one first, since that is the default.
   const outputType = KINDS.find((k) => k.key === kind)?.outputType;
@@ -403,6 +409,7 @@ export function Studio({
     refine,
     ...(tone.trim() ? { tone: tone.trim() } : {}),
     ...(kind === 'script' && length ? { durationSeconds: length } : {}),
+    ...(kind === 'script' ? { scriptModel } : {}),
     ...(kind === 'image' ? { count } : {}),
     ...((kind === 'image' || kind === 'video') && aspectRatio ? { aspectRatio } : {}),
     ...(VISUAL.has(kind) ? look : {}),
@@ -769,6 +776,7 @@ export function Studio({
                         key={output.id}
                         kind={output.kind}
                         text={output.text}
+                        script={output.script}
                         locked={false}
                         targetSeconds={shownDuration}
                         workspaceId={workspaceId}
@@ -982,6 +990,8 @@ export function Studio({
             onImageModelChange={setImageModel}
             videoModel={videoModel}
             onVideoModelChange={setVideoModel}
+            scriptModel={scriptModel}
+            onScriptModelChange={setScriptModel}
             videoDuration={durationSeconds}
             onVideoDurationChange={setDurationSeconds}
             voiceover={voiceover}

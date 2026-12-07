@@ -13,6 +13,29 @@ export const METERING_RATES_V1: MeteringRates = {
   credits: { caption_set: 1, hook_title_set: 1, script: 6, image_standard: 15, thumbnail_set: 36 },
 };
 
+/**
+ * Version 2 adds captions for an uploaded video, charged per started minute of speech
+ * (video captions, Phase 1). 5 credits covers Chirp 3's published V2 rate with margin; it is a
+ * placeholder until per-minute pricing is settled. Inserted on every seed, so an existing
+ * database picks it up; the version 1 rows stay, as history.
+ */
+export const METERING_RATES_V2: MeteringRates = {
+  version: 2,
+  credits: { ...METERING_RATES_V1.credits, video_captions_minute: 5 },
+};
+
+/**
+ * Version 3 prices the stronger script models (Phase 4, B3). A script on Flash-Lite stays at
+ * `script`; the rewrite and fixes on Gemini 3.5 Flash or 3.1 Pro cost more, mostly in thinking
+ * tokens billed as output. Estimated at INR 4 to 9 (Flash) and INR 7 to 15 (Pro) a script at
+ * the 2026-12-04 Vertex rates, and priced at 1 credit = INR 0.50 with margin. Placeholders,
+ * like the caption minute, until a real run is measured.
+ */
+export const METERING_RATES_V3: MeteringRates = {
+  version: 3,
+  credits: { ...METERING_RATES_V2.credits, script_flash: 18, script_pro: 32 },
+};
+
 // Plan levels are unconfirmed (open item 17.6). Placeholder grants until pricing is settled.
 const DEMO_GRANT = { credits: 2000, videoSeconds: 120 };
 
@@ -34,6 +57,15 @@ export async function seedDemo(
   const d = unwrap(db);
   return d.transaction(async (tx) => {
     await seedCatalogIn(tx);
+    await tx
+      .insert(meteringRates)
+      .values(
+        [METERING_RATES_V2, METERING_RATES_V3].map((rates) => ({
+          version: rates.version,
+          credits: rates.credits,
+        })),
+      )
+      .onConflictDoNothing();
     const existing = await tx
       .select({ id: users.id })
       .from(users)

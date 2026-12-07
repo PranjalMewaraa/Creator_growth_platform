@@ -37,6 +37,9 @@ export interface VideoCapability {
   durationSeconds: { min: number; max: number; step: number };
   /** Whether a clip can start from a still, which is what filming a storyboard needs (WP38). */
   acceptsStartImage: boolean;
+  /** Whether it can also be given the frame to end on, interpolating between the two. Absent
+   *  means no. Veo 3.1 Lite does, confirmed against veo-3.1-lite-generate-001 on 2026-11-07. */
+  acceptsEndImage?: boolean;
   /** Whether it can be shown pictures to stay consistent with, the same idea as the image
    *  models' (WP63) — distinct from `acceptsStartImage`, which is one literal first frame to
    *  animate from, not a style or subject to stay consistent with. */

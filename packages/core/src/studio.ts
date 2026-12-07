@@ -1,4 +1,4 @@
-import type { JobView, ObjectStore, OutputType, TextLayerSpec } from '@cgp/contracts';
+import type { JobView, ObjectStore, OutputType, ScriptOutput, TextLayerSpec } from '@cgp/contracts';
 import {
   jobs,
   listScenes,
@@ -75,11 +75,23 @@ export interface StudioOutput {
     prompt: string;
     regeneratedCount: number;
   }> | null;
+  /**
+   * A script written by the writers' room (Phase 4): its parts, score card, hard checks and
+   * the alternatives it tried. Null for every other output and for scripts written before it.
+   */
+  script: ScriptOutput | null;
   compiledPromptId: string;
   createdAt: string;
 }
 
 /** The storyboard frames, when this output is one. */
+function scriptOf(metadata: unknown): ScriptOutput | null {
+  const m = metadata as Partial<ScriptOutput> | null;
+  return m && m.script && m.checks && m.room
+    ? { script: m.script, score: m.score ?? null, checks: m.checks, room: m.room }
+    : null;
+}
+
 function storyboard(metadata: unknown): StudioOutput['storyboard'] {
   const frames = (metadata as { storyboard?: unknown } | null)?.storyboard;
   if (!Array.isArray(frames)) return null;
@@ -197,6 +209,7 @@ export async function jobOutputs(
       text: text((row.metadata as { text?: unknown }).text),
       media: media(row.metadata),
       storyboard: storyboard(row.metadata),
+      script: scriptOf(row.metadata),
       scenes:
         row.id === reel?.id && scenes.length > 0
           ? scenes.map((scene) => ({

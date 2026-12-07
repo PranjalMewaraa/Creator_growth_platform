@@ -127,6 +127,20 @@
       "when": 1792861351861,
       "tag": "0017_slow_fat_cobra",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796372123615,
+      "tag": "0018_curved_purple_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796379550966,
+      "tag": "0019_useful_iron_lad",
+      "breakpoints": true
     }
   ]
 }

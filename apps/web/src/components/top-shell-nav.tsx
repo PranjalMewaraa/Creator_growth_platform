@@ -35,6 +35,7 @@ interface NavTab {
 
 // Exactly this list, in this order (requested directly, overriding whatever the Orbis
 // reference showed): Studio, Marketing, Templates, Storyboard, Timeline, Assets, Settings.
+// Captions was added after Storyboard with video captions (Phase 2).
 // Video, Audio and Canvas were never asked for — Video lives inside Studio's own kind
 // switcher, Audio has no feature behind it yet, and Canvas duplicated Brand (already in the
 // account menu below).
@@ -62,6 +63,13 @@ const NAV_TABS: NavTab[] = [
     label: 'tabStoryboard',
     getHref: (id) => `/w/${id}/storyboard`,
     isActive: (pathname) => pathname.includes('/storyboard'),
+  },
+  {
+    // Added with video captions (Phase 2), after Storyboard: both work on video.
+    key: 'captions',
+    label: 'tabCaptions',
+    getHref: (id) => `/w/${id}/captions`,
+    isActive: (pathname) => pathname.includes('/captions'),
   },
   {
     key: 'timeline',
@@ -132,7 +140,7 @@ export function TopShellNav({ workspace, workspaces, user }: TopShellNavProps) {
       {/* Skip link for accessibility */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:h-8 focus:items-center focus:rounded-full focus:bg-[#2ef07a] focus:px-3 focus:text-xs focus:font-medium focus:text-black"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:h-8 focus:items-center focus:rounded-full focus:bg-lime focus:px-3 focus:text-xs focus:font-medium focus:text-black"
       >
         {t('skipToContent')}
       </a>
@@ -144,7 +152,7 @@ export function TopShellNav({ workspace, workspaces, user }: TopShellNavProps) {
           aria-label={t('home')}
           className="px-1 text-[13px] font-semibold tracking-tight text-white hover:text-white/80 transition-colors select-none"
         >
-          Morphious
+          Lumex Media
         </Link>
         <Popover
           label={t('switchWorkspace')}
@@ -154,7 +162,7 @@ export function TopShellNav({ workspace, workspaces, user }: TopShellNavProps) {
               tabIndex={0}
               className="flex h-8 items-center gap-2 rounded-full border border-[#272832] bg-[#141519]/90 pl-3 pr-2.5 text-[11.5px] font-normal text-white shadow-sm transition-colors hover:border-[#3a3b48] hover:bg-[#1a1b22] select-none"
             >
-              <span className="size-2 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981] shrink-0 inline-block animate-pulse" />
+              <span className="size-2 rounded-full bg-lime shadow-[0_0_8px_var(--color-lime)] shrink-0 inline-block animate-pulse" />
               <span className="font-medium tracking-tight text-white max-w-36 truncate">
                 {workspace.name || 'Orbis'}
               </span>
@@ -193,7 +201,7 @@ export function TopShellNav({ workspace, workspaces, user }: TopShellNavProps) {
                   >
                     <span className="truncate">{ws.name}</span>
                     {ws.workspaceId === workspace.id && (
-                      <span className="size-1.5 shrink-0 rounded-full bg-[#10b981]" />
+                      <span className="size-1.5 shrink-0 rounded-full bg-lime" />
                     )}
                   </Link>
                 </li>
@@ -222,7 +230,7 @@ export function TopShellNav({ workspace, workspaces, user }: TopShellNavProps) {
       <div className="flex items-center gap-2 shrink-0">
         {/* Sleek Pill Badge: "(dot) $57.55 this month   local studio" */}
         <div className="flex h-8 items-center gap-2 rounded-full border border-[#272832] bg-[#141519]/90 px-3 text-[11px] font-normal text-white shadow-sm select-none">
-          <span className="size-1.5 rounded-full bg-[#10b981] shadow-[0_0_6px_#10b981] shrink-0" />
+          <span className="size-1.5 rounded-full bg-lime shadow-[0_0_6px_var(--color-lime)] shrink-0" />
           <span className="font-mono tabular-nums text-zinc-300 font-normal">
             {t('credits', { n: creditsFormatted })}
           </span>
@@ -232,7 +240,12 @@ export function TopShellNav({ workspace, workspaces, user }: TopShellNavProps) {
           </span>
         </div>
 
-        <LanguageSwitch className="hidden sm:inline-flex" />
+        {/* Wrapped rather than passed `hidden`: the switch sets its own `inline-flex`, and with
+            no class merging the two display utilities race on CSS order. On a phone it lives in
+            the account menu instead. */}
+        <div className="hidden sm:block">
+          <LanguageSwitch />
+        </div>
 
         {/* User Profile Avatar Popover */}
         <Popover

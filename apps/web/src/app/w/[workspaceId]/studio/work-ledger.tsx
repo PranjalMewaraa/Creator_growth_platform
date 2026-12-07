@@ -5,6 +5,8 @@ import { cx, Progress } from '@cgp/ui';
 import { useT } from '@/i18n/client';
 import { workLedgerMessages } from './work-ledger.messages';
 
+const ROOM_STAGES = new Set(['angles', 'hooks', 'drafts', 'rewrite', 'checks', 'score']);
+
 /**
  * What is happening, while it happens (WP44).
  *
@@ -20,6 +22,10 @@ import { workLedgerMessages } from './work-ledger.messages';
 export function WorkLedger({ stages, className }: { stages: JobStage[]; className?: string }) {
   const t = useT(workLedgerMessages);
   if (stages.length === 0) return null;
+  // A stage this screen knows by key is shown in the reader's language; any other keeps the
+  // English label the worker sent.
+  const labelOf = (stage: JobStage) =>
+    ROOM_STAGES.has(stage.key) ? t(`stage_${stage.key}` as 'stage_angles') : stage.label;
   const active = stages.find((stage) => stage.status === 'working' || stage.status === 'waiting');
   const counted = active?.total ? { value: (active.index ?? 1) - 1, max: active.total } : undefined;
 
@@ -39,7 +45,7 @@ export function WorkLedger({ stages, className }: { stages: JobStage[]; classNam
 
       {/* Determinate only when the parts can be counted, which for frames and scenes they can. */}
       <Progress
-        label={active?.label ?? t('working')}
+        label={active ? labelOf(active) : t('working')}
         {...(counted ? { value: counted.value, max: counted.max } : {})}
       />
 
@@ -55,7 +61,7 @@ export function WorkLedger({ stages, className }: { stages: JobStage[]; classNam
                   stage.status === 'failed' && 'text-bad',
                 )}
               >
-                {stage.label}
+                {labelOf(stage)}
                 {stage.total ? (
                   <span className="text-muted">
                     {' '}

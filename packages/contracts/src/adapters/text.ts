@@ -1,6 +1,20 @@
+/**
+ * A video, audio clip or image the model should look at or listen to alongside the prompt
+ * (video captions, Phase 0). By storage URI when the provider can read the bucket itself — a
+ * multi-minute video never passes through the app's memory — or inline bytes for small media.
+ */
+export type TextMedia =
+  | { uri: string; mimeType: string }
+  | { data: Uint8Array; mimeType: string };
+
 export interface TextRequest {
   /** Compiled by the orchestration engine. Adapters never add prompt text (invariant 4). */
   prompt: string;
+  /**
+   * Media sent before the prompt. Only adapters that understand media accept it; any other
+   * adapter refuses the request outright rather than answering as if it had seen nothing.
+   */
+  media?: readonly TextMedia[];
   system?: string;
   /** Required: output costs 5 to 6 times input, so every generator sets a ceiling (plan section 6). */
   maxOutputTokens: number;
@@ -15,9 +29,10 @@ export interface TextRequest {
   schema?: Record<string, unknown>;
   /**
    * 'minimal' asks a reasoning model to think as little as it can, for latency bound calls
-   * such as the compile rewrite pass. Providers without a reasoning setting ignore it.
+   * such as the compile rewrite pass; 'low' keeps some thinking for a final draft without
+   * letting it run up the output bill. Providers without a reasoning setting ignore it.
    */
-  reasoning?: 'minimal' | 'default';
+  reasoning?: 'minimal' | 'low' | 'default';
   signal?: AbortSignal;
 }
 
