@@ -11,6 +11,7 @@ export const outputViewMessages = defineMessages(
     storyboardIntro:
       'The shots, in order, as they would be filmed. Drawing them cost a few credits; filming them spends video seconds, so this is the cheap place to find out a reel is wrong.',
     sceneN: 'Scene {n}',
+    slate: 'SC {n}',
     whatIsWrongWith: 'What is wrong with scene {n}',
     whatIsWrong: 'What is wrong with it?',
     drawAgain: 'Draw it again',
@@ -75,6 +76,7 @@ export const outputViewMessages = defineMessages(
     storyboardIntro:
       '按拍摄顺序排列的镜头。绘制只花了几个积分，而拍摄会消耗视频秒数，所以在这里发现短视频的问题成本最低。',
     sceneN: '场景 {n}',
+    slate: '场 {n}',
     whatIsWrongWith: '场景 {n} 有什么问题',
     whatIsWrong: '哪里不对？',
     drawAgain: '重新绘制',

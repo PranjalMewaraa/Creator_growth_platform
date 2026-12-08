@@ -149,13 +149,14 @@ type StudioKey = keyof (typeof studioMessages)['en'];
 type StudioT = Translate<(typeof studioMessages)['en']>;
 
 const STATUS: Record<JobStatus, { label: StudioKey; tone: string }> = {
-  QUEUED: { label: 'statusQueued', tone: 'border-line text-muted' },
-  RUNNING: { label: 'statusRunning', tone: 'border-accent/50 text-accent' },
-  MODERATING: { label: 'statusModerating', tone: 'border-accent/50 text-accent' },
-  COMPLETE: { label: 'statusComplete', tone: 'border-good/50 text-good' },
-  BLOCKED: { label: 'statusBlocked', tone: 'border-bad/50 text-bad' },
-  FAILED: { label: 'statusFailed', tone: 'border-bad/50 text-bad' },
-  CANCELLED: { label: 'statusCancelled', tone: 'border-line text-muted' },
+  // `tone` is the status dot: grey waiting, pulsing orange while live, green done, red refused.
+  QUEUED: { label: 'statusQueued', tone: 'bg-faint' },
+  RUNNING: { label: 'statusRunning', tone: 'bg-hot motion-safe:animate-pulse' },
+  MODERATING: { label: 'statusModerating', tone: 'bg-hot motion-safe:animate-pulse' },
+  COMPLETE: { label: 'statusComplete', tone: 'bg-good' },
+  BLOCKED: { label: 'statusBlocked', tone: 'bg-bad' },
+  FAILED: { label: 'statusFailed', tone: 'bg-bad' },
+  CANCELLED: { label: 'statusCancelled', tone: 'bg-faint' },
 };
 
 const REFUSALS: Record<string, StudioKey> = {
@@ -208,8 +209,8 @@ function ControlLabel({
   children: ReactNode;
 }) {
   return (
-    <span className="flex items-center gap-1.5 text-label font-medium uppercase tracking-wide text-muted">
-      <Icon width={13} height={13} aria-hidden className="text-faint" />
+    <span className="flex items-center gap-2 text-label font-medium text-muted">
+      <Icon width={14} height={14} aria-hidden className="text-faint" />
       {children}
     </span>
   );
@@ -233,7 +234,7 @@ function Dropdown({
         aria-label={ariaLabel}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 pr-9 text-sm"
+        className="h-10 pr-9 text-body"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -268,7 +269,7 @@ function ChipDropdown({
         aria-label={ariaLabel}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 w-auto min-w-0 rounded-full border-line bg-raised pl-3.5 pr-8 text-xs font-medium"
+        className="h-9 w-auto min-w-0 rounded-full border-line bg-raised pl-3 pr-8 text-label font-medium"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -688,11 +689,11 @@ export function Studio({
       <div className="fixed inset-x-0 bottom-0 top-14 z-0 overflow-y-auto">
         <div className="w-full px-2 sm:px-4 pb-56 pt-2">
           {blocked ? (
-            <div className="mb-4 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-ink backdrop-blur">
+            <div className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-body text-muted">
               {!ready.profile ? t('blockedProfile') : t('blockedBrandKit')}{' '}
               <Link
                 href={`/w/${workspaceId}/${ready.profile ? 'brand' : 'onboarding'}`}
-                className="text-accent hover:underline"
+                className="font-medium text-ink underline decoration-faint underline-offset-4 hover:decoration-ink"
               >
                 {ready.profile ? t('openBrand') : t('start')}
               </Link>
@@ -705,12 +706,12 @@ export function Studio({
                 <button
                   type="button"
                   onClick={closeJob}
-                  className="tap-target mb-3 flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-muted transition-colors duration-base ease-standard hover:text-ink"
+                  className="tap-target mb-3 flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-label text-muted transition-colors duration-base ease-standard hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                  <CloseIcon width={16} height={16} aria-hidden />
+                  <ChevronDownIcon width={16} height={16} aria-hidden className="rotate-90" />
                   {t('backToGallery')}
                 </button>
-                <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface/95 p-5 shadow-floating backdrop-blur">
+                <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
                 {outputs.length > 0 ? (
                   outputs[0]?.storyboard ? (
                     <Storyboard
@@ -786,10 +787,10 @@ export function Studio({
                   )
                 ) : streamed && (!TERMINAL.has(job.status) || job.status === 'COMPLETE') ? (
                   <div className="flex flex-col gap-2">
-                    <p className="text-xs text-muted">
+                    <p className="text-label text-muted">
                       {job.status === 'COMPLETE' ? t('loadingFinished') : t('writingUnlocks')}
                     </p>
-                    <p className="whitespace-pre-wrap rounded-xl border border-line bg-raised px-4 py-3 text-[15px] leading-7 text-ink/80">
+                    <p className="whitespace-pre-wrap rounded-xl border border-line bg-raised px-4 py-3 text-body text-ink/80">
                       {streamed}
                     </p>
                   </div>
@@ -810,7 +811,7 @@ export function Studio({
                     />
                   )
                 ) : job.status === 'COMPLETE' ? (
-                  <p className="text-sm text-muted">{t('loadingResult')}</p>
+                  <p className="text-body text-muted">{t('loadingResult')}</p>
                 ) : null}
                 </section>
               </div>
@@ -818,19 +819,21 @@ export function Studio({
               {/* The details that used to sit above the output now live beside it, in the
                   width a wide screen actually has free — a job's status, its cost and the
                   next action, rather than a narrow column with empty canvas on either side. */}
-              <aside className="flex w-full flex-col gap-4 rounded-2xl border border-line bg-surface/95 p-5 shadow-floating backdrop-blur lg:w-80 lg:shrink-0">
+              <aside className="flex w-full flex-col gap-4 rounded-2xl border border-line bg-surface p-5 lg:w-80 lg:shrink-0">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-ink">
+                    <p className="text-subtitle font-medium text-ink">
                       {kindLabel(t, job.generatorKey)}
                     </p>
                     {shownIntent ? (
-                      <p className="line-clamp-3 text-xs text-muted">{shownIntent}</p>
+                      <p className="mt-1 line-clamp-3 text-label text-muted">{shownIntent}</p>
                     ) : null}
                   </div>
-                  <span
-                    className={cx('rounded-full border px-3 py-1 text-xs', STATUS[job.status].tone)}
-                  >
+                  <span className="flex h-6 shrink-0 items-center gap-2 text-label text-muted">
+                    <span
+                      aria-hidden
+                      className={cx('size-1.5 shrink-0 rounded-full', STATUS[job.status].tone)}
+                    />
                     {checking && job.status !== 'QUEUED' ? t('checkingPrefix') : ''}
                     {job.status === 'RUNNING' && job.generatorKey === 'video'
                       ? t('filming')
@@ -840,7 +843,7 @@ export function Studio({
                   </span>
                 </div>
 
-                <p className="text-xs text-muted">
+                <p className="font-mono text-label tabular-nums text-muted">
                   {job.held.videoSeconds > 0
                     ? job.status === 'COMPLETE'
                       ? t('videoCharged', { n: job.settled?.videoSeconds ?? job.held.videoSeconds })
@@ -857,7 +860,7 @@ export function Studio({
                 </p>
 
                 {job.error ? (
-                  <p className="rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-ink">
+                  <p className="rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-body text-ink">
                     {job.status === 'BLOCKED'
                       ? t('errorBlocked', {
                           category: job.error.category ? ` (${job.error.category})` : '',
@@ -915,19 +918,10 @@ export function Studio({
                         key={j.id}
                         type="button"
                         onClick={() => void openJob(j.id)}
-                        className="tap-target flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface/90 px-2.5 py-1 text-xs text-muted backdrop-blur transition-colors duration-base ease-standard hover:text-ink hover:border-faint"
+                        className="tap-target flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-label text-muted transition-colors duration-base ease-standard hover:border-faint/50 hover:text-ink"
                       >
                         <span
-                          className={cx(
-                            'size-1.5 shrink-0 rounded-full',
-                            STATUS[j.status].tone.includes('good')
-                              ? 'bg-good'
-                              : STATUS[j.status].tone.includes('bad')
-                                ? 'bg-bad'
-                                : STATUS[j.status].tone.includes('accent')
-                                  ? 'bg-accent'
-                                  : 'bg-faint',
-                          )}
+                          className={cx('size-1.5 shrink-0 rounded-full', STATUS[j.status].tone)}
                           aria-hidden
                         />
                         <span className="max-w-32 truncate">{j.intentText || kindLabel(t, j.generatorKey)}</span>
@@ -945,11 +939,11 @@ export function Studio({
         </div>
       </div>
 
-      {/* Floating Control Panel matching exact reference design */}
-      <div className="fixed inset-x-0 bottom-6 z-20 flex flex-col items-center justify-center px-3 sm:px-4 pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-[980px] flex flex-col items-center">
+      {/* The compose bar, docked over the bottom of the page. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-20 flex flex-col items-center justify-center px-3 sm:px-4">
+        <div className="pointer-events-auto flex w-full max-w-5xl flex-col items-center">
           {error ? (
-            <div className="mb-2 max-w-[980px] w-full rounded-xl border border-bad/30 bg-surface/95 px-3 py-1.5 text-xs text-bad shadow-md backdrop-blur">
+            <div className="mb-2 w-full rounded-xl border border-bad/40 bg-surface px-3 py-2 text-label text-bad shadow-floating">
               {error}
             </div>
           ) : null}
@@ -1037,7 +1031,7 @@ export function Studio({
               placeholder={
                 profileTone ? t('yourUsualTone', { tone: profileTone }) : t('yourProfileTone')
               }
-              className="h-11 w-full rounded-xl border border-line bg-raised px-4 text-sm text-ink outline-none transition placeholder:text-faint focus:border-accent/70 focus:ring-2 focus:ring-accent/15"
+              className="h-11 w-full rounded-xl border border-line bg-raised px-4 text-body text-ink outline-none transition-colors placeholder:text-faint focus:border-accent/70 focus:ring-2 focus:ring-accent/15"
             />
           </div>
 
@@ -1070,7 +1064,7 @@ export function Studio({
                         )
                       }
                       className={cx(
-                        'tap-target cursor-pointer rounded-full border px-3 py-1.5 text-sm transition',
+                        'tap-target cursor-pointer rounded-full border px-3 py-1.5 text-body transition-colors',
                         on
                           ? 'border-accent bg-accent/10 text-ink'
                           : 'border-line bg-raised text-muted hover:text-ink',

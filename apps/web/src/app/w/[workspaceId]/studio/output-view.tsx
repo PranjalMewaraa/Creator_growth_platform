@@ -22,6 +22,11 @@ import { TextLayerEditor } from './text-layer-editor';
 /** Words a person speaks in a second, the same rate the compiler budgets scripts at. */
 const WORDS_PER_SECOND = 2.5;
 
+/** A scene or frame number as a two-digit slate: 3 becomes 03. */
+function slate(index: number): string {
+  return String(index + 1).padStart(2, '0');
+}
+
 function words(text: string): number {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
 }
@@ -29,7 +34,7 @@ function words(text: string): number {
 /** Amber from nine tenths of the limit, red past it: the counter warns before it refuses. */
 function tone(used: number, limit: number): string {
   if (used > limit) return 'text-bad';
-  return used >= limit * 0.9 ? 'text-accent' : 'text-muted';
+  return used >= limit * 0.9 ? 'text-hot' : 'text-muted';
 }
 
 function Count({ used, limit, unit }: { used: number; limit: number; unit: string }) {
@@ -52,7 +57,7 @@ function CaptionMeter({ platform, text }: { platform: TargetPlatform; text: stri
   const tagsUsed = countHashtags(text);
   const over = text.length > limit || (tags !== undefined && tagsUsed > tags);
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption">
       <Count used={text.length} limit={limit} unit={t('characters')} />
       {tags === undefined ? null : <Count used={tagsUsed} limit={tags} unit={t('hashtags')} />}
       {over ? (
@@ -98,7 +103,7 @@ function CopyButton({ text, locked, accept }: { text: string; locked: boolean; a
           setTimeout(() => setCopied(false), 1500);
         });
       }}
-      className="shrink-0 rounded-lg border border-line px-2.5 py-1 text-xs text-muted transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+      className="shrink-0 rounded-lg border border-line px-2.5 py-1 text-label text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
     >
       {copied ? t('copied') : t('copy')}
     </button>
@@ -125,7 +130,7 @@ function Block({
     <div className="rounded-xl border border-line bg-raised px-4 py-3">
       <div className="flex items-start justify-between gap-3">
         {title ? (
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">{title}</p>
+          <p className="text-label font-medium text-muted">{title}</p>
         ) : (
           <span />
         )}
@@ -133,7 +138,7 @@ function Block({
       </div>
       <div
         className={cx(
-          'mt-2 whitespace-pre-wrap text-[15px] leading-7 text-ink',
+          'mt-2 whitespace-pre-wrap text-body text-ink',
           locked && 'opacity-80',
         )}
       >
@@ -206,8 +211,8 @@ export function Storyboard({
                   alt={t('sceneN', { n: frame.index + 1 })}
                   className="aspect-[9/16] w-full bg-black object-cover"
                 />
-                <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-caption text-white backdrop-blur">
-                  {frame.index + 1}
+                <span className="absolute left-2 top-2 rounded-md bg-canvas/80 px-1.5 py-0.5 font-mono text-caption tabular-nums text-ink">
+                  {t('slate', { n: slate(frame.index) })}
                 </span>
               </span>
               {/* What this shot is of. Clamped to three lines, with the whole of it on hover:
@@ -240,7 +245,7 @@ export function Storyboard({
                     maxLength={200}
                     aria-label={t('whatIsWrongWith', { n: frame.index + 1 })}
                     placeholder={t('whatIsWrong')}
-                    className="h-9 w-full rounded-lg border border-line bg-raised px-2.5 text-caption text-ink outline-none transition placeholder:text-faint focus:border-accent/70"
+                    className="h-9 w-full rounded-lg border border-line bg-raised px-2.5 text-caption text-ink outline-none transition-colors placeholder:text-faint focus:border-accent/70"
                   />
                   <div className="flex items-center gap-1.5">
                     <button
@@ -249,14 +254,14 @@ export function Storyboard({
                         onRedraw(frame.index, note.trim());
                         setNoting(null);
                       }}
-                      className="tap-target h-9 flex-1 cursor-pointer rounded-lg bg-accent px-2 text-caption font-medium text-accent-ink transition duration-base ease-standard hover:opacity-90"
+                      className="tap-target h-9 flex-1 cursor-pointer rounded-lg bg-ink px-2 text-caption font-medium text-canvas transition-opacity duration-base ease-standard hover:opacity-90"
                     >
                       {t('drawAgain')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setNoting(null)}
-                      className="tap-target h-9 cursor-pointer rounded-lg px-2 text-caption text-muted transition duration-base ease-standard hover:text-ink"
+                      className="tap-target h-9 cursor-pointer rounded-lg px-2 text-caption text-muted transition-colors duration-base ease-standard hover:text-ink"
                     >
                       {t('cancel')}
                     </button>
@@ -270,7 +275,7 @@ export function Storyboard({
                     setNote('');
                     setNoting(frame.index);
                   }}
-                  className="tap-target h-9 cursor-pointer rounded-lg border border-line text-caption text-muted transition duration-base ease-standard hover:border-faint hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+                  className="tap-target h-9 cursor-pointer rounded-lg border border-line text-caption text-muted transition-colors duration-base ease-standard hover:border-faint hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {redrawing === frame.index
                     ? t('drawing')
@@ -292,7 +297,7 @@ export function Storyboard({
         <span className="text-body text-muted">
           {t(frames.length === 1 ? 'sceneCount' : 'scenesCount', { n: frames.length })}
           {' · '}
-          <span className="font-semibold font-mono tabular-nums text-ink">
+          <span className="font-medium font-mono tabular-nums text-ink">
             {t('secondsOfVideo', { n: videoSeconds ?? frames.length * SECONDS_PER_SCENE })}
           </span>
         </span>
@@ -345,7 +350,7 @@ export function VideoOutput({
           preload="metadata"
           className="mx-auto max-h-[70vh] w-full bg-black object-contain"
         />
-        <figcaption className="flex items-center justify-between px-3 py-2 text-[11px] text-muted">
+        <figcaption className="flex items-center justify-between px-3 py-2 text-caption text-muted">
           <span className="font-mono tabular-nums">
             {width > 0 ? `${width} x ${height}` : t('reel')} · {t('noVoiceover')}
           </span>
@@ -371,7 +376,7 @@ export function VideoOutput({
       {scenes.length > 0 && onRefilm ? (
         <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
           <header className="flex items-baseline justify-between gap-3">
-            <h3 className="text-label font-medium uppercase tracking-wide text-muted">{t('scenes')}</h3>
+            <h3 className="text-label font-medium text-muted">{t('scenes')}</h3>
             <span className="text-caption text-faint">
               {refilmSeconds ? t('refilmCost', { n: refilmSeconds }) : t('oneAtATime')}
             </span>
@@ -379,8 +384,8 @@ export function VideoOutput({
           <ol className="flex flex-col gap-2">
             {scenes.map((scene) => (
               <li key={scene.id} className="flex items-start gap-3">
-                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border border-line text-caption font-mono tabular-nums text-muted">
-                  {scene.index + 1}
+                <span className="mt-0.5 w-12 shrink-0 font-mono text-caption tabular-nums text-faint">
+                  {t('slate', { n: slate(scene.index) })}
                 </span>
                 <p
                   title={scene.prompt}
@@ -400,7 +405,7 @@ export function VideoOutput({
                   type="button"
                   disabled={refilming !== null && refilming !== undefined}
                   onClick={() => onRefilm(scene.id)}
-                  className="tap-target h-9 shrink-0 cursor-pointer rounded-lg border border-line px-2.5 text-caption text-muted transition duration-base ease-standard hover:border-faint hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+                  className="tap-target h-9 shrink-0 cursor-pointer rounded-lg border border-line px-2.5 text-caption text-muted transition-colors duration-base ease-standard hover:border-faint hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {refilming === scene.id ? t('filming') : t('filmAgain')}
                 </button>
@@ -476,7 +481,7 @@ export function ImageOutput({
           />
         </a>
       )}
-      <figcaption className="flex items-center justify-between gap-3 px-3 py-2 text-[11px] text-muted">
+      <figcaption className="flex items-center justify-between gap-3 px-3 py-2 text-caption text-muted">
         <span className="font-mono tabular-nums">
           {width > 0 ? `${width} x ${height}` : t('image')}
         </span>
@@ -493,7 +498,7 @@ export function ImageOutput({
               platform frames, so nothing has to be downloaded and uploaded again. */}
           <Link
             href={`/w/${workspaceId}/compose?output=${outputId}`}
-            className="font-medium text-accent hover:underline"
+            className="font-medium text-ink hover:underline"
           >
             {t('useInPost')}
           </Link>
@@ -527,13 +532,13 @@ function CaptionCard({
   return (
     <div className="rounded-xl border border-line bg-raised px-4 py-3">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
+        <p className="text-label font-medium text-muted">{label}</p>
         <div className="flex shrink-0 items-center gap-2">
           {text === initial ? null : (
             <button
               type="button"
               onClick={() => setText(initial)}
-              className="rounded-lg border border-line px-2.5 py-1 text-xs text-muted transition hover:text-ink"
+              className="rounded-lg border border-line px-2.5 py-1 text-label text-muted transition-colors hover:text-ink"
             >
               {t('reset')}
             </button>
@@ -547,7 +552,7 @@ function CaptionCard({
         rows={Math.min(12, Math.max(3, Math.ceil(text.length / 60)))}
         aria-label={t('captionAria', { label })}
         className={cx(
-          'mt-2 w-full resize-y rounded-lg border border-transparent bg-transparent text-[15px] leading-7 text-ink outline-none transition focus:border-line focus:bg-surface focus:px-3 focus:py-2',
+          'mt-2 w-full resize-y rounded-lg border border-transparent bg-transparent text-body text-ink outline-none transition-colors focus:border-line focus:bg-surface focus:px-3 focus:py-2',
           locked && 'opacity-80',
         )}
       />
@@ -570,13 +575,13 @@ function ScriptMeter({ text, targetSeconds }: { text: string; targetSeconds?: nu
   const over = targetSeconds ? seconds > targetSeconds * 1.1 : false;
   const under = targetSeconds ? seconds < targetSeconds * 0.9 : false;
   return (
-    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted">
       <span className="font-mono tabular-nums">
         {t('spoken', { words: spoken.toLocaleString(tag), n: seconds })}
       </span>
       {targetSeconds ? (
         <span
-          className={cx('font-mono tabular-nums', over || under ? 'text-accent' : 'text-muted')}
+          className={cx('font-mono tabular-nums', over || under ? 'text-hot' : 'text-muted')}
         >
           {t(over ? 'longerThan' : under ? 'shorterThan' : 'asAsked', { n: targetSeconds })}
         </span>
@@ -625,7 +630,7 @@ function ScriptView({ data, text, locked, accept }: { data: ScriptOutput; text: 
         })}
       </ol>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-caption">
-        <span className={cx('font-mono tabular-nums', checks.fitsLength ? 'text-muted' : 'text-accent')}>
+        <span className={cx('font-mono tabular-nums', checks.fitsLength ? 'text-muted' : 'text-hot')}>
           {checks.targetSeconds
             ? t('scriptLengthTarget', { n: checks.estimatedSeconds, target: checks.targetSeconds })
             : t('scriptLength', { n: checks.estimatedSeconds })}
@@ -717,7 +722,7 @@ export function OutputView({
         ].map(([title, items]) =>
           (items as string[]).length > 0 ? (
             <div key={title as string} className="flex flex-col gap-2">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">
+              <p className="text-label font-medium text-muted">
                 {title as string}
               </p>
               {(items as string[]).map((item, i) => (
@@ -725,10 +730,10 @@ export function OutputView({
                   key={i}
                   className="flex items-start justify-between gap-3 rounded-xl border border-line bg-raised px-4 py-2.5"
                 >
-                  <p className="text-[15px] leading-6 text-ink">{item}</p>
+                  <p className="text-body text-ink">{item}</p>
                   <div className="flex shrink-0 items-center gap-2">
                     {/* No platform publishes a limit on these, so it is a count, not a verdict. */}
-                    <span className="text-[11px] font-mono tabular-nums text-faint">
+                    <span className="text-caption font-mono tabular-nums text-faint">
                       {item.length}
                     </span>
                     <CopyButton text={item} locked={locked} accept={acceptOf(item)} />

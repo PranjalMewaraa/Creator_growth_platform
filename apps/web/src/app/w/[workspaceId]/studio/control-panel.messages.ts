@@ -47,11 +47,11 @@ export const controlPanelMessages = defineMessages(
     inspectPrompt: 'Inspect compiled prompt & rules',
     browseGenerators: 'Browse all generators & templates',
 
-    placeholderVideo: 'Describe the video you want to create…',
-    placeholderThumbnail: 'Describe the thumbnail — who’s in it, the reaction, what it’s about…',
-    placeholderImage: 'Describe the image you want to create…',
+    placeholderVideo: 'Describe the video you want',
+    placeholderThumbnail: 'Describe the thumbnail: who is in it, the reaction, what it is about',
+    placeholderImage: 'Describe the image you want',
     placeholderScript:
-      'Describe the script you want to create… e.g. Our cold brew now ships across Jaipur',
+      'Describe the script, e.g. Our cold brew now ships across Jaipur',
 
     kindScript: 'Script',
     kindImage: 'Image',
@@ -132,10 +132,10 @@ export const controlPanelMessages = defineMessages(
     inspectPrompt: '查看编译后的提示词与规则',
     browseGenerators: '浏览全部生成器与模板',
 
-    placeholderVideo: '描述你想创作的视频…',
-    placeholderThumbnail: '描述缩略图——出镜人物、表情反应、主题内容…',
-    placeholderImage: '描述你想创作的图片…',
-    placeholderScript: '描述你想创作的脚本…例如：我们的冷萃咖啡现已配送至斋浦尔全城',
+    placeholderVideo: '描述你想要的视频',
+    placeholderThumbnail: '描述缩略图：出镜人物、表情反应、主题内容',
+    placeholderImage: '描述你想要的图片',
+    placeholderScript: '描述脚本，例如：我们的冷萃咖啡现已配送至斋浦尔全城',
 
     kindScript: '脚本',
     kindImage: '图片',

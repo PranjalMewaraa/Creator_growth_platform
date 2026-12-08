@@ -27,7 +27,7 @@ export function GenerationStatus({
         className="inline-flex w-fit items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-caption font-medium text-accent"
         role="status"
       >
-        <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-accent" />
+        <span aria-hidden className="size-1.5 rounded-full bg-hot motion-safe:animate-pulse" />
         {label}
       </span>
 

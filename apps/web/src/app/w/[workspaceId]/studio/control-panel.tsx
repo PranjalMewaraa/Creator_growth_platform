@@ -3,6 +3,7 @@
 import { LOOK_KEYS, LOOK_VOCABULARY, type LookKey, type TargetPlatform } from '@cgp/contracts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { CloseIcon } from '@cgp/ui';
 import { useT } from '@/i18n/client';
 import type { TemplateCard } from './template-picker';
 import { controlPanelMessages } from './control-panel.messages';
@@ -15,7 +16,7 @@ type ControlPanelKey = keyof (typeof controlPanelMessages)['en'];
 
 function StyleIcon() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
       <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
       <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
@@ -27,7 +28,7 @@ function StyleIcon() {
 
 function LightingIcon() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
       <circle cx="12" cy="12" r="4" />
     </svg>
@@ -36,7 +37,7 @@ function LightingIcon() {
 
 function CameraLookIcon() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
       <circle cx="12" cy="13" r="4" />
     </svg>
@@ -61,7 +62,7 @@ function PlusIcon() {
 
 function ScriptIconSmall() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
       <polyline points="14 2 14 8 20 8" />
       <line x1="16" y1="13" x2="8" y2="13" />
@@ -73,7 +74,7 @@ function ScriptIconSmall() {
 
 function ImageIconSmall() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="18" height="18" rx="2" />
       <circle cx="8.5" cy="8.5" r="1.5" />
       <path d="m21 15-5-5L5 21" />
@@ -83,16 +84,16 @@ function ImageIconSmall() {
 
 function VideoIconSmall() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="m22 8-6 4 6 4V8Z" />
-      <rect x="2" y="6" width="14" height="12" rx="2" />
+      <rect x="2" y="6" width="14" height="14" rx="2" />
     </svg>
   );
 }
 
 function ThumbnailIconSmall() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <rect x="2" y="4" width="20" height="14" rx="2" />
       <path d="M12.5 7.5 11 9.8h2.3L11.8 12" strokeWidth="1.6" />
     </svg>
@@ -101,7 +102,7 @@ function ThumbnailIconSmall() {
 
 function GridIconSmall() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="7" height="7" rx="1.5" />
       <rect x="14" y="3" width="7" height="7" rx="1.5" />
       <rect x="14" y="14" width="7" height="7" rx="1.5" />
@@ -112,7 +113,7 @@ function GridIconSmall() {
 
 function EyeIconSmall() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
@@ -121,7 +122,7 @@ function EyeIconSmall() {
 
 function AspectRatioIconSmall() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <rect x="4" y="4" width="16" height="16" rx="2" />
     </svg>
   );
@@ -129,7 +130,7 @@ function AspectRatioIconSmall() {
 
 function MicIconSmall() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <rect x="9" y="3" width="6" height="11" rx="3" />
       <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
       <path d="M12 17.5v3.3M9 20.8h6" />
@@ -137,10 +138,20 @@ function MicIconSmall() {
   );
 }
 
-function SparkleStarIcon() {
+
+function Spinner() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" />
+    <span
+      aria-hidden
+      className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+    />
+  );
+}
+
+function CheckSmall() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   );
 }
@@ -173,7 +184,7 @@ function Panel({
       }}
       className={
         className ??
-        'min-w-44 rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl'
+        'min-w-44 rounded-xl border border-line bg-surface p-1 shadow-floating'
       }
     >
       {children}
@@ -417,8 +428,7 @@ export function ControlPanel({
   return (
     <div
       ref={containerRef}
-      className="relative w-full max-w-[1024px] rounded-[22px] border border-[#27282f] bg-[#131416]/95 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.05)] backdrop-blur-xl flex flex-row items-stretch gap-2.5 transition-all duration-200"
-      style={{ fontFamily: 'var(--font-sans)' }}
+      className="relative flex w-full max-w-5xl flex-row items-stretch gap-2 rounded-2xl border border-line bg-surface p-2 shadow-floating"
     >
       <input
         ref={fileInputRef}
@@ -437,34 +447,34 @@ export function ControlPanel({
                 <button
                   type="button"
                   onClick={(e) => toggleDropdown('scriptPlatform', e.currentTarget)}
-                  className="tap-target h-7 px-2.5 rounded-lg bg-[#1c1d22]/90 border border-[#282931] flex items-center gap-1.5 cursor-pointer hover:bg-[#23242b] hover:border-[#383944] transition-colors select-none text-[11px]"
+                  className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 cursor-pointer hover:bg-line hover:border-faint/50 transition-colors select-none text-caption"
                 >
-                  <span className="text-[#7a7c87] font-medium">{t('platform')}</span>
-                  <span className={`font-medium ${platform ? 'text-white' : 'text-[#d4d4d8]'}`}>
+                  <span className="text-faint font-medium">{t('platform')}</span>
+                  <span className={`font-medium ${platform ? 'text-ink' : 'text-ink'}`}>
                     {platform ? platform.charAt(0).toUpperCase() + platform.slice(1) : t('anywhere')}
                   </span>
                   <ChevronDownSmall />
                 </button>
                 {activeDropdown?.name === 'scriptPlatform' ? (
-                  <Panel anchor={activeDropdown.rect} className="min-w-36 rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl">
+                  <Panel anchor={activeDropdown.rect} className="min-w-36 rounded-xl border border-line bg-surface p-1 shadow-floating">
                     <button
                       type="button"
                       onClick={() => { onPlatformChange(null); setActiveDropdown(null); }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${!platform ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${!platform ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                     >
                       {t('anywhere')}
                     </button>
                     <button
                       type="button"
                       onClick={() => { onPlatformChange('instagram'); setActiveDropdown(null); }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${platform === 'instagram' ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${platform === 'instagram' ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                     >
                       Instagram
                     </button>
                     <button
                       type="button"
                       onClick={() => { onPlatformChange('linkedin'); setActiveDropdown(null); }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${platform === 'linkedin' ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${platform === 'linkedin' ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                     >
                       LinkedIn
                     </button>
@@ -476,20 +486,20 @@ export function ControlPanel({
                 <button
                   type="button"
                   onClick={(e) => toggleDropdown('scriptLength', e.currentTarget)}
-                  className="tap-target h-7 px-2.5 rounded-lg bg-[#1c1d22]/90 border border-[#282931] flex items-center gap-1.5 cursor-pointer hover:bg-[#23242b] hover:border-[#383944] transition-colors select-none text-[11px]"
+                  className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 cursor-pointer hover:bg-line hover:border-faint/50 transition-colors select-none text-caption"
                 >
-                  <span className="text-[#7a7c87] font-medium">{t('length')}</span>
-                  <span className={`font-medium ${scriptLength ? 'text-white' : 'text-[#d4d4d8]'}`}>
+                  <span className="text-faint font-medium">{t('length')}</span>
+                  <span className={`font-medium ${scriptLength ? 'text-ink' : 'text-ink'}`}>
                     {scriptLength ? t('seconds', { n: scriptLength }) : t('default')}
                   </span>
                   <ChevronDownSmall />
                 </button>
                 {activeDropdown?.name === 'scriptLength' ? (
-                  <Panel anchor={activeDropdown.rect} className="min-w-32 rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl">
+                  <Panel anchor={activeDropdown.rect} className="min-w-32 rounded-xl border border-line bg-surface p-1 shadow-floating">
                     <button
                       type="button"
                       onClick={() => { onScriptLengthChange(null); setActiveDropdown(null); }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${scriptLength === null ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${scriptLength === null ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                     >
                       {t('default')}
                     </button>
@@ -498,7 +508,7 @@ export function ControlPanel({
                         key={len}
                         type="button"
                         onClick={() => { onScriptLengthChange(len); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${scriptLength === len ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${scriptLength === len ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         {t('seconds', { n: len })}
                       </button>
@@ -511,10 +521,10 @@ export function ControlPanel({
                 <button
                   type="button"
                   onClick={(e) => toggleDropdown('scriptTone', e.currentTarget)}
-                  className="tap-target h-7 px-2.5 rounded-lg bg-[#1c1d22]/90 border border-[#282931] flex items-center gap-1.5 cursor-pointer hover:bg-[#23242b] hover:border-[#383944] transition-colors select-none text-[11px]"
+                  className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 cursor-pointer hover:bg-line hover:border-faint/50 transition-colors select-none text-caption"
                 >
-                  <span className="text-[#7a7c87] font-medium">{t('tone')}</span>
-                  <span className={`font-medium truncate max-w-28 ${tone ? 'text-white' : 'text-[#d4d4d8]'}`}>
+                  <span className="text-faint font-medium">{t('tone')}</span>
+                  <span className={`font-medium truncate max-w-28 ${tone ? 'text-ink' : 'text-ink'}`}>
                     {(toneKey ? t(toneKey) : tone) || profileTone || t('defaultTone')}
                   </span>
                   <ChevronDownSmall />
@@ -536,21 +546,21 @@ export function ControlPanel({
                 <button
                   type="button"
                   onClick={(e) => toggleDropdown('scriptTemplate', e.currentTarget)}
-                  className="tap-target h-7 px-2.5 rounded-lg bg-[#1c1d22]/90 border border-[#282931] flex items-center gap-1.5 cursor-pointer hover:bg-[#23242b] hover:border-[#383944] transition-colors select-none text-[11px]"
+                  className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 cursor-pointer hover:bg-line hover:border-faint/50 transition-colors select-none text-caption"
                 >
-                  <span className="text-[#727480]"><StyleIcon /></span>
-                  <span className="text-[#7a7c87] font-medium">{t('template')}</span>
-                  <span className={`font-medium truncate max-w-28 ${selectedTemplate ? 'text-white' : 'text-[#d4d4d8]'}`}>
+                  <span className="text-faint"><StyleIcon /></span>
+                  <span className="text-faint font-medium">{t('template')}</span>
+                  <span className={`font-medium truncate max-w-28 ${selectedTemplate ? 'text-ink' : 'text-ink'}`}>
                     {selectedTemplate ? selectedTemplate.title : t('default')}
                   </span>
                   <ChevronDownSmall />
                 </button>
                 {activeDropdown?.name === 'scriptTemplate' ? (
-                  <Panel anchor={activeDropdown.rect} className="max-h-56 w-52 overflow-y-auto rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl no-scrollbar">
+                  <Panel anchor={activeDropdown.rect} className="max-h-56 w-52 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-floating no-scrollbar">
                     <button
                       type="button"
                       onClick={() => { onSelectTemplate(null); setActiveDropdown(null); }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${!selectedTemplateId ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${!selectedTemplateId ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                     >
                       {t('default')}
                     </button>
@@ -559,7 +569,7 @@ export function ControlPanel({
                         key={tmpl.id}
                         type="button"
                         onClick={() => { onSelectTemplate(tmpl.id); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${selectedTemplateId === tmpl.id ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${selectedTemplateId === tmpl.id ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         {tmpl.title}
                       </button>
@@ -571,7 +581,7 @@ export function ControlPanel({
               <button
                 type="button"
                 onClick={onOpenMoreDialog}
-                className="tap-target h-7 px-2.5 rounded-lg bg-[#1c1d22]/90 border border-[#282931] flex items-center gap-1.5 cursor-pointer hover:bg-[#23242b] hover:border-[#383944] transition-colors select-none text-[11px] text-[#7a7c87] hover:text-white"
+                className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 cursor-pointer hover:bg-line hover:border-faint/50 transition-colors select-none text-caption text-faint hover:text-ink"
               >
                 {t('more')}
               </button>
@@ -582,21 +592,21 @@ export function ControlPanel({
                 <button
                   type="button"
                   onClick={(e) => toggleDropdown('template', e.currentTarget)}
-                  className="tap-target h-7 px-2.5 rounded-lg bg-[#1c1d22]/90 border border-[#282931] flex items-center gap-1.5 cursor-pointer hover:bg-[#23242b] hover:border-[#383944] transition-colors select-none text-[11px]"
+                  className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 cursor-pointer hover:bg-line hover:border-faint/50 transition-colors select-none text-caption"
                 >
-                  <span className="text-[#727480]"><StyleIcon /></span>
-                  <span className="text-[#7a7c87] font-medium">{t('template')}</span>
-                  <span className={`font-medium truncate max-w-28 ${selectedTemplate ? 'text-white' : 'text-[#d4d4d8]'}`}>
+                  <span className="text-faint"><StyleIcon /></span>
+                  <span className="text-faint font-medium">{t('template')}</span>
+                  <span className={`font-medium truncate max-w-28 ${selectedTemplate ? 'text-ink' : 'text-ink'}`}>
                     {selectedTemplate ? selectedTemplate.title : t('default')}
                   </span>
                   <ChevronDownSmall />
                 </button>
                 {activeDropdown?.name === 'template' ? (
-                  <Panel anchor={activeDropdown.rect} className="max-h-56 w-52 overflow-y-auto rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl no-scrollbar">
+                  <Panel anchor={activeDropdown.rect} className="max-h-56 w-52 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-floating no-scrollbar">
                     <button
                       type="button"
                       onClick={() => { onSelectTemplate(null); setActiveDropdown(null); }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${!selectedTemplateId ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${!selectedTemplateId ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                     >
                       {t('default')}
                     </button>
@@ -605,16 +615,16 @@ export function ControlPanel({
                         key={tmpl.id}
                         type="button"
                         onClick={() => { onSelectTemplate(tmpl.id); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${selectedTemplateId === tmpl.id ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${selectedTemplateId === tmpl.id ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         {tmpl.title}
                       </button>
                     ))}
-                    <div className="border-t border-[#25262f] my-1" />
+                    <div className="border-t border-line my-1" />
                     <button
                       type="button"
                       onClick={() => { onOpenTemplatesDialog(); setActiveDropdown(null); }}
-                      className="w-full px-2.5 py-1.5 rounded-lg text-left text-xs text-accent hover:bg-[#1f2027]"
+                      className="w-full rounded-lg px-2.5 py-1.5 text-left text-label text-ink hover:bg-raised"
                     >
                       {t('browseAllTemplates')}
                     </button>
@@ -629,21 +639,21 @@ export function ControlPanel({
                   <button
                     type="button"
                     onClick={(e) => toggleDropdown(`look-${key}`, e.currentTarget)}
-                    className="tap-target h-7 px-2.5 rounded-lg bg-[#1c1d22]/90 border border-[#282931] flex items-center gap-1.5 cursor-pointer hover:bg-[#23242b] hover:border-[#383944] transition-colors select-none text-[11px]"
+                    className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 cursor-pointer hover:bg-line hover:border-faint/50 transition-colors select-none text-caption"
                   >
-                    <span className="text-[#727480]"><CameraLookIcon /></span>
-                    <span className="text-[#7a7c87] font-medium">{t(LOOK_LABELS[key])}</span>
-                    <span className={`font-medium truncate max-w-28 ${look[key] ? 'text-white' : 'text-[#d4d4d8]'}`}>
+                    <span className="text-faint"><CameraLookIcon /></span>
+                    <span className="text-faint font-medium">{t(LOOK_LABELS[key])}</span>
+                    <span className={`font-medium truncate max-w-28 ${look[key] ? 'text-ink' : 'text-ink'}`}>
                       {look[key] ? lookLabel(key) : t('templateDecides')}
                     </span>
                     <ChevronDownSmall />
                   </button>
                   {activeDropdown?.name === `look-${key}` ? (
-                    <Panel anchor={activeDropdown.rect} className="min-w-44 rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl">
+                    <Panel anchor={activeDropdown.rect} className="min-w-44 rounded-xl border border-line bg-surface p-1 shadow-floating">
                       <button
                         type="button"
                         onClick={() => { onLookChange(key, undefined); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${!look[key] ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${!look[key] ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         {t('templateDecides')}
                       </button>
@@ -652,7 +662,7 @@ export function ControlPanel({
                           key={option.id}
                           type="button"
                           onClick={() => { onLookChange(key, option.id); setActiveDropdown(null); }}
-                          className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${look[key] === option.id ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                          className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${look[key] === option.id ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                         >
                           {optionLabel(option)}
                         </button>
@@ -665,7 +675,7 @@ export function ControlPanel({
               <button
                 type="button"
                 onClick={onOpenMoreDialog}
-                className="tap-target h-7 px-2.5 rounded-lg bg-[#1c1d22]/90 border border-[#282931] flex items-center gap-1.5 cursor-pointer hover:bg-[#23242b] hover:border-[#383944] transition-colors select-none text-[11px] text-[#7a7c87] hover:text-white"
+                className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 cursor-pointer hover:bg-line hover:border-faint/50 transition-colors select-none text-caption text-faint hover:text-ink"
               >
                 {t('more')}
               </button>
@@ -674,7 +684,7 @@ export function ControlPanel({
         </div>
 
         {/* The prompt. */}
-        <div className="flex items-center gap-3 my-1.5 min-h-[46px]">
+        <div className="my-1 flex min-h-12 items-center gap-3">
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -682,10 +692,10 @@ export function ControlPanel({
               disabled={referenceUploading || referenceImages.length >= 3}
               title={t('addReference')}
               aria-label={t('addReference')}
-              className="tap-target size-10 sm:size-11 rounded-xl bg-[#1c1d22] border border-[#282931] flex items-center justify-center cursor-pointer hover:bg-[#24252d] hover:border-[#383946] text-[#71737e] hover:text-[#f4f4f5] transition-all disabled:opacity-40 disabled:cursor-not-allowed group"
+              className="tap-target size-10 sm:size-11 rounded-lg bg-raised border border-line flex items-center justify-center cursor-pointer hover:bg-line hover:border-faint/50 text-faint hover:text-ink transition-colors duration-base ease-standard disabled:opacity-40 disabled:cursor-not-allowed group"
             >
               {referenceUploading ? (
-                <span className="text-xs animate-pulse text-lime">...</span>
+                <Spinner />
               ) : (
                 <PlusIcon />
               )}
@@ -694,17 +704,17 @@ export function ControlPanel({
             {referenceImages.map((ref, idx) => (
               <div
                 key={ref.key}
-                className="group relative size-10 sm:size-11 rounded-xl overflow-hidden border border-[#2c2d36] shrink-0"
+                className="group relative size-10 sm:size-11 rounded-lg overflow-hidden border border-line shrink-0"
               >
                 <img src={ref.url} alt="" className="size-full object-cover" />
                 <button
                   type="button"
                   onClick={() => onRemoveReference(idx)}
-                  className="absolute inset-0 bg-black/70 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold"
+                  className="absolute inset-0 flex items-center justify-center bg-canvas/80 text-ink opacity-0 transition-opacity duration-base ease-standard group-hover:opacity-100 focus-visible:opacity-100"
                   title={t('removeImage')}
                   aria-label={t('removeImage')}
                 >
-                  ✕
+                  <CloseIcon width={16} height={16} aria-hidden />
                 </button>
               </div>
             ))}
@@ -722,7 +732,7 @@ export function ControlPanel({
             }}
             maxLength={2000}
             placeholder={placeholder}
-            className="flex-1 min-w-0 bg-transparent text-[14px] sm:text-[15px] text-[#f4f4f5] placeholder:text-[#52545f] outline-none border-none py-1.5 focus:ring-0 leading-relaxed font-normal"
+            className="min-w-0 flex-1 border-none bg-transparent py-1.5 text-subtitle text-ink outline-none placeholder:text-faint focus:ring-0"
           />
 
           <button
@@ -730,7 +740,7 @@ export function ControlPanel({
             onClick={onOpenPromptDisclosure}
             title={t('inspectPrompt')}
             aria-label={t('inspectPrompt')}
-            className="tap-target size-9 rounded-xl bg-[#1c1d22] border border-[#282931] flex items-center justify-center text-[#787a86] hover:text-white hover:border-[#383944] transition-colors shrink-0"
+            className="tap-target size-9 rounded-lg bg-raised border border-line flex items-center justify-center text-faint hover:text-ink hover:border-faint/50 transition-colors shrink-0"
           >
             <EyeIconSmall />
           </button>
@@ -738,13 +748,13 @@ export function ControlPanel({
 
         {/* Toolbar: what it's made with. */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-          <div className="flex items-center rounded-lg bg-[#18191e] border border-[#26272f] p-0.5 shrink-0">
+          <div className="flex items-center rounded-lg bg-canvas border border-line p-0.5 shrink-0">
             <button
               type="button"
               onClick={() => onKindChange('script')}
-              className={`tap-target px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all ${kind === 'script'
-                ? 'bg-[#2c2d36] text-white shadow-sm'
-                : 'text-[#787a86] hover:text-[#e4e4e7]'
+              className={`tap-target px-2.5 py-1 rounded-md text-label font-medium flex items-center gap-1.5 transition-colors duration-base ease-standard ${kind === 'script'
+                ? 'bg-line text-ink'
+                : 'text-faint hover:text-ink'
                 }`}
             >
               <ScriptIconSmall />
@@ -753,9 +763,9 @@ export function ControlPanel({
             <button
               type="button"
               onClick={() => onKindChange('image')}
-              className={`tap-target px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all ${kind === 'image'
-                ? 'bg-[#2c2d36] text-white shadow-sm'
-                : 'text-[#787a86] hover:text-[#e4e4e7]'
+              className={`tap-target px-2.5 py-1 rounded-md text-label font-medium flex items-center gap-1.5 transition-colors duration-base ease-standard ${kind === 'image'
+                ? 'bg-line text-ink'
+                : 'text-faint hover:text-ink'
                 }`}
             >
               <ImageIconSmall />
@@ -764,9 +774,9 @@ export function ControlPanel({
             <button
               type="button"
               onClick={() => onKindChange('thumbnail_set')}
-              className={`tap-target px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all ${kind === 'thumbnail_set'
-                ? 'bg-[#2c2d36] text-white shadow-sm'
-                : 'text-[#787a86] hover:text-[#e4e4e7]'
+              className={`tap-target px-2.5 py-1 rounded-md text-label font-medium flex items-center gap-1.5 transition-colors duration-base ease-standard ${kind === 'thumbnail_set'
+                ? 'bg-line text-ink'
+                : 'text-faint hover:text-ink'
                 }`}
             >
               <ThumbnailIconSmall />
@@ -775,9 +785,9 @@ export function ControlPanel({
             <button
               type="button"
               onClick={() => onKindChange('video')}
-              className={`tap-target px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all ${kind === 'video'
-                ? 'bg-[#2c2d36] text-white shadow-sm'
-                : 'text-[#787a86] hover:text-[#e4e4e7]'
+              className={`tap-target px-2.5 py-1 rounded-md text-label font-medium flex items-center gap-1.5 transition-colors duration-base ease-standard ${kind === 'video'
+                ? 'bg-line text-ink'
+                : 'text-faint hover:text-ink'
                 }`}
             >
               <VideoIconSmall />
@@ -790,7 +800,7 @@ export function ControlPanel({
             onClick={onOpenKindsDialog}
             title={t('browseGenerators')}
             aria-label={t('browseGenerators')}
-            className="tap-target size-7 sm:size-7.5 rounded-lg bg-[#1c1d22] border border-[#282931] flex items-center justify-center text-[#787a86] hover:text-white hover:border-[#383944] transition-colors shrink-0"
+            className="tap-target size-8 rounded-lg bg-raised border border-line flex items-center justify-center text-faint hover:text-ink hover:border-faint/50 transition-colors shrink-0"
           >
             <GridIconSmall />
           </button>
@@ -801,14 +811,14 @@ export function ControlPanel({
                 type="button"
                 onClick={(e) => toggleDropdown('model', e.currentTarget)}
                 title={kind === 'script' ? t('scriptModelHint') : undefined}
-                className="tap-target h-7 sm:h-7.5 px-2.5 rounded-lg bg-[#1c1d22] border border-[#282931] flex items-center gap-1.5 text-xs font-medium text-[#e4e4e7] hover:border-[#383944] transition-colors cursor-pointer select-none"
+                className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 text-label font-medium text-ink hover:border-faint/50 transition-colors cursor-pointer select-none"
               >
-                <span className="size-2 rounded-full bg-lime shadow-[0_0_8px_rgba(184,245,0,0.7)] shrink-0" />
+                <span className="size-1.5 shrink-0 rounded-full bg-faint" aria-hidden />
                 <span>{currentModelLabel}</span>
                 <ChevronDownSmall />
               </button>
               {activeDropdown?.name === 'model' ? (
-                <Panel anchor={activeDropdown.rect} className="min-w-48 rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl">
+                <Panel anchor={activeDropdown.rect} className="min-w-48 rounded-xl border border-line bg-surface p-1 shadow-floating">
                   {kind === 'script' ? (
                     <>
                       {(
@@ -822,10 +832,10 @@ export function ControlPanel({
                           key={value}
                           type="button"
                           onClick={() => { onScriptModelChange(value); setActiveDropdown(null); }}
-                          className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${scriptModel === value ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                          className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${scriptModel === value ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                         >
                           <span className="block">{label}</span>
-                          <span className="block text-[11px] font-normal text-[#7a7c87]">{note}</span>
+                          <span className="block text-caption font-normal text-faint">{note}</span>
                         </button>
                       ))}
                     </>
@@ -834,14 +844,14 @@ export function ControlPanel({
                       <button
                         type="button"
                         onClick={() => { onVideoModelChange('veo-3.1-lite'); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${videoModel === 'veo-3.1-lite' ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${videoModel === 'veo-3.1-lite' ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         <span>{t('modelCurrent', { name: 'Veo 3.1 Lite' })}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => { onVideoModelChange('gemini-omni-1.1-flash'); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${videoModel === 'gemini-omni-1.1-flash' ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${videoModel === 'gemini-omni-1.1-flash' ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         <span>Gemini Omni 1.1 Flash</span>
                       </button>
@@ -851,21 +861,21 @@ export function ControlPanel({
                       <button
                         type="button"
                         onClick={() => { onImageModelChange('gemini-3-pro-image'); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${imageModel === 'gemini-3-pro-image' ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${imageModel === 'gemini-3-pro-image' ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         <span>Nano Banana Pro</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => { onImageModelChange('gemini-nano-banana-2-1'); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${imageModel === 'gemini-nano-banana-2-1' ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${imageModel === 'gemini-nano-banana-2-1' ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         <span>Nano Banana 2.1</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => { onImageModelChange('gemini-flash-lite-image'); setActiveDropdown(null); }}
-                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${imageModel === 'gemini-flash-lite-image' ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${imageModel === 'gemini-flash-lite-image' ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                       >
                         <span>Nano Banana 2 Lite</span>
                       </button>
@@ -883,20 +893,20 @@ export function ControlPanel({
               <button
                 type="button"
                 onClick={(e) => toggleDropdown('ratio', e.currentTarget)}
-                className="tap-target h-7 sm:h-7.5 px-2.5 rounded-lg bg-[#1c1d22] border border-[#282931] flex items-center gap-1.5 text-xs font-medium text-[#e4e4e7] hover:border-[#383944] transition-colors cursor-pointer select-none"
+                className="tap-target h-8 px-2.5 rounded-lg bg-raised border border-line flex items-center gap-1.5 text-label font-medium text-ink hover:border-faint/50 transition-colors cursor-pointer select-none"
               >
                 <AspectRatioIconSmall />
                 <span>{aspectRatio || t('platformDecides')}</span>
                 <ChevronDownSmall />
               </button>
               {activeDropdown?.name === 'ratio' ? (
-                <Panel anchor={activeDropdown.rect} className="min-w-36 rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl">
+                <Panel anchor={activeDropdown.rect} className="min-w-36 rounded-xl border border-line bg-surface p-1 shadow-floating">
                   {aspectRatioOptions.map((r) => (
                     <button
                       key={r}
                       type="button"
                       onClick={() => { onAspectRatioChange(r); setActiveDropdown(null); }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${aspectRatio === r ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${aspectRatio === r ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                     >
                       {r || t('platformDecides')}
                     </button>
@@ -911,19 +921,19 @@ export function ControlPanel({
               <button
                 type="button"
                 onClick={(e) => toggleDropdown('videoDuration', e.currentTarget)}
-                className="tap-target h-7 sm:h-7.5 px-2 rounded-lg bg-[#1c1d22] border border-[#282931] flex items-center gap-1 text-xs font-medium text-[#e4e4e7] hover:border-[#383944] transition-colors cursor-pointer select-none"
+                className="tap-target h-8 px-2 rounded-lg bg-raised border border-line flex items-center gap-1 text-label font-medium text-ink hover:border-faint/50 transition-colors cursor-pointer select-none"
               >
                 <span>{t('seconds', { n: videoDuration })}</span>
                 <ChevronDownSmall />
               </button>
               {activeDropdown?.name === 'videoDuration' ? (
-                <Panel anchor={activeDropdown.rect} className="min-w-28 rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl">
+                <Panel anchor={activeDropdown.rect} className="min-w-28 rounded-xl border border-line bg-surface p-1 shadow-floating">
                   {VIDEO_DURATIONS.map((d) => (
                     <button
                       key={d}
                       type="button"
                       onClick={() => { onVideoDurationChange(d); setActiveDropdown(null); }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs ${videoDuration === d ? 'bg-[#25262f] text-white font-medium' : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'}`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label ${videoDuration === d ? 'bg-raised text-ink font-medium' : 'text-muted hover:bg-raised hover:text-ink'}`}
                     >
                       {t('seconds', { n: d })}
                     </button>
@@ -934,15 +944,15 @@ export function ControlPanel({
           ) : null}
 
           {kind === 'image' ? (
-            <div className="h-7 sm:h-7.5 px-1.5 rounded-lg bg-[#1c1d22] border border-[#282931] flex items-center gap-1 text-xs font-medium text-[#e4e4e7] shrink-0 select-none">
+            <div className="h-8 px-1.5 rounded-lg bg-raised border border-line flex items-center gap-1 text-label font-medium text-ink shrink-0 select-none">
               <button
                 type="button"
                 onClick={() => onCountChange(Math.max(1, count - 1))}
                 disabled={count <= 1}
                 aria-label={t('decreaseCount')}
-                className="px-1 text-[#787a86] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed font-bold"
+                className="px-1 text-faint hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed font-medium"
               >
-                -
+                −
               </button>
               <span className="tabular-nums px-0.5 font-medium">{count}/4</span>
               <button
@@ -950,7 +960,7 @@ export function ControlPanel({
                 onClick={() => onCountChange(Math.min(4, count + 1))}
                 disabled={count >= 4}
                 aria-label={t('increaseCount')}
-                className="px-1 text-[#787a86] hover:text-white disabled:opacity-30 disabled:cursor-not-allowed font-bold"
+                className="px-1 text-faint hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed font-medium"
               >
                 +
               </button>
@@ -965,9 +975,9 @@ export function ControlPanel({
                 ? t('refineOnTitle')
                 : t('refineOffTitle')
             }
-            className={`tap-target h-7 sm:h-7.5 px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-medium transition-all select-none shrink-0 ${refine
-              ? 'border-accent bg-accent/15 text-white'
-              : 'border-[#282931] bg-[#1c1d22] text-[#787a86] hover:text-white'
+            className={`tap-target h-8 px-2.5 rounded-lg border flex items-center gap-1.5 text-label font-medium transition-colors duration-base ease-standard select-none shrink-0 ${refine
+              ? 'border-faint/50 bg-line text-ink'
+              : 'border-line bg-raised text-faint hover:text-ink'
               }`}
           >
             <span>{refine ? t('refinePrompt') : t('refineOff')}</span>
@@ -978,9 +988,9 @@ export function ControlPanel({
               type="button"
               onClick={() => onVoiceoverChange(!voiceover)}
               title={t('voiceoverTitle')}
-              className={`tap-target h-7 sm:h-7.5 px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-medium transition-all select-none shrink-0 ${voiceover
-                ? 'border-accent bg-accent/15 text-white'
-                : 'border-[#282931] bg-[#1c1d22] text-[#787a86] hover:text-white'
+              className={`tap-target h-8 px-2.5 rounded-lg border flex items-center gap-1.5 text-label font-medium transition-colors duration-base ease-standard select-none shrink-0 ${voiceover
+                ? 'border-faint/50 bg-line text-ink'
+                : 'border-line bg-raised text-faint hover:text-ink'
                 }`}
             >
               <MicIconSmall />
@@ -994,10 +1004,10 @@ export function ControlPanel({
               onClick={onStoryboardFirst}
               disabled={busy === 'starting' || !canGo}
               title={t('storyboardTitle')}
-              className="tap-target h-7 sm:h-7.5 px-2.5 rounded-lg border border-[#282931] bg-[#1c1d22] hover:bg-[#25262f] text-[#d4d4d8] hover:text-white flex items-center gap-1.5 text-xs font-medium transition-colors shrink-0 disabled:opacity-40"
+              className="tap-target h-8 px-2.5 rounded-lg border border-line bg-raised hover:bg-raised text-ink hover:text-ink flex items-center gap-1.5 text-label font-medium transition-colors shrink-0 disabled:opacity-40"
             >
               <span>{t('storyboard')}</span>
-              {storyboardCost !== null && <span className="text-[#a1a1aa] font-mono text-[10px]">{t('storyboardCost', { n: storyboardCost })}</span>}
+              {storyboardCost !== null && <span className="font-mono text-caption tabular-nums text-muted">{t('storyboardCost', { n: storyboardCost })}</span>}
             </button>
           ) : null}
         </div>
@@ -1011,16 +1021,10 @@ export function ControlPanel({
           busy !== null ||
           (kind === 'video' && videoSecondsBalance < (cost?.videoSeconds ?? 0))
         }
-        className="w-24 sm:w-28 flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-lime hover:bg-[#c9ff33] active:bg-[#a6dc00] text-black font-semibold cursor-pointer select-none transition-all duration-150 shadow-[0_4px_22px_rgba(184,245,0,0.38)] shrink-0 self-stretch disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+        className="flex w-24 shrink-0 cursor-pointer select-none flex-col items-center justify-center gap-1 self-stretch rounded-lg bg-accent text-accent-ink transition-[opacity,transform] duration-base ease-standard hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 sm:w-28"
       >
-        <span className="text-black mb-0.5">
-          {busy !== null ? (
-            <span className="inline-block animate-spin text-sm">⟳</span>
-          ) : (
-            <SparkleStarIcon />
-          )}
-        </span>
-        <span className="text-[13px] sm:text-sm font-bold tracking-tight text-black leading-tight">
+        {busy !== null ? <Spinner /> : null}
+        <span className="text-body font-medium leading-tight">
           {busy === 'starting'
             ? t('starting')
             : busy === 'compiling'
@@ -1033,7 +1037,7 @@ export function ControlPanel({
                     : t('film')
                   : t('generate')}
         </span>
-        <span className="text-[11px] font-semibold text-black/80 font-mono tabular-nums leading-tight">
+        <span className="font-mono text-caption leading-tight tabular-nums opacity-70">
           {costDisplay}
         </span>
       </button>
@@ -1053,7 +1057,7 @@ function DropdownList({
   onSelect: (option: string) => void;
 }) {
   return (
-    <Panel anchor={anchor} className="max-h-56 w-44 overflow-y-auto rounded-xl border border-[#2d2e36] bg-[#16171b] p-1 shadow-2xl backdrop-blur-xl no-scrollbar">
+    <Panel anchor={anchor} className="max-h-56 w-44 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-floating no-scrollbar">
       {options.map((option) => {
         const isSelected = selected === option.value;
         return (
@@ -1061,13 +1065,13 @@ function DropdownList({
             key={option.value}
             type="button"
             onClick={() => onSelect(option.value)}
-            className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs transition-colors flex items-center justify-between ${isSelected
-              ? 'bg-[#25262f] text-white font-medium'
-              : 'text-[#a1a1aa] hover:bg-[#1f2027] hover:text-white'
+            className={`w-full px-2.5 py-1.5 rounded-lg text-left text-label transition-colors flex items-center justify-between ${isSelected
+              ? 'bg-raised text-ink font-medium'
+              : 'text-muted hover:bg-raised hover:text-ink'
               }`}
           >
             <span>{option.label}</span>
-            {isSelected && <span className="text-lime">✓</span>}
+            {isSelected && <CheckSmall />}
           </button>
         );
       })}

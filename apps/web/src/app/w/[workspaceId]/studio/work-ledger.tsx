@@ -35,7 +35,7 @@ export function WorkLedger({ stages, className }: { stages: JobStage[]; classNam
       className={cx('flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5', className)}
     >
       <header className="flex items-baseline justify-between gap-3">
-        <h2 className="text-label font-medium uppercase tracking-wide text-muted">{t('working')}</h2>
+        <h2 className="text-label font-medium text-muted">{t('working')}</h2>
         {active?.total ? (
           <span className="text-caption font-mono tabular-nums text-faint">
             {t('count', { index: active.index ?? '', total: active.total })}
@@ -114,7 +114,7 @@ function Mark({ status }: { status: JobStage['status'] }) {
       aria-hidden
       className={cx(
         'mt-2 size-2 shrink-0 rounded-full',
-        status === 'waiting' ? 'bg-hot' : 'bg-accent motion-safe:animate-pulse',
+        status === 'waiting' ? 'bg-faint' : 'bg-hot motion-safe:animate-pulse',
       )}
     />
   );

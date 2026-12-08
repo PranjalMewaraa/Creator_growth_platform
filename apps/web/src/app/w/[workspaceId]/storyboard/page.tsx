@@ -1,7 +1,6 @@
 import { listStoryboards } from '@cgp/db';
 import type { Metadata } from 'next';
 import { getT } from '@/i18n/server';
-import { Screen } from '@/components/screen';
 import { getDb } from '@/server/runtime';
 import { requireWorkspace } from '@/server/session';
 import { StoryboardWorkspace } from './storyboard-workspace';
